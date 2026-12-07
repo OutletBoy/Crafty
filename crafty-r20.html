@@ -1,0 +1,896 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0d10">
+<meta name="color-scheme" content="dark">
+<title>Crafty Remote</title>
+<style>
+:root {
+  --bg: #0b0d10; --card: #15191f; --card2: #1c2129; --line: #2a313b; --text: #eef1f5; --dim: #9aa4b2;
+  --accent: #4da3ff; --heat: #ff7a3d; --ready: #3ddc84; --warn: #ffcc4d; --err: #ff5f5f;
+  --tap: 48px; --r: 16px;
+  --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px);
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html, body { margin: 0; background: var(--bg); color: var(--text); }
+body { font: 16px/1.4 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent;
+       min-height: 100vh; padding-bottom: calc(16px + var(--safe-b)); }
+button { font: inherit; color: inherit; }
+button:disabled { opacity: .4; }
+button:focus-visible, input:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.top { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; justify-content: space-between;
+       padding: calc(8px + var(--safe-t)) 16px 8px; background: var(--bg); }
+.brand { font-weight: 700; font-size: 18px; }
+.ver { font-weight: 500; font-size: 12px; color: var(--dim); border: 1px solid var(--line); border-radius: 8px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
+.top-right { display: flex; align-items: center; gap: 8px; }
+.icon-btn { min-width: var(--tap); min-height: var(--tap); border: 0; background: transparent; border-radius: 12px; display: grid; place-items: center; }
+.icon-btn:active { background: var(--card2); }
+.batt { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; color: var(--dim); }
+.batt-icon { position: relative; width: 26px; height: 13px; border: 2px solid var(--dim); border-radius: 3px; }
+.batt-icon::after { content: ""; position: absolute; right: -5px; top: 2px; width: 3px; height: 5px; background: var(--dim); border-radius: 0 2px 2px 0; }
+.batt-fill { position: absolute; left: 1px; top: 1px; bottom: 1px; width: 0; border-radius: 1px; background: var(--ready); }
+
+.main { max-width: 480px; margin: 0 auto; padding: 0 16px; }
+.card { background: var(--card); border-radius: var(--r); padding: 16px; }
+.connect { text-align: center; margin-bottom: 16px; }
+.conn-text { margin: 0 0 12px; font-weight: 600; }
+.help { color: var(--dim); font-size: 14px; margin: 10px 0 0; }
+.help.center { text-align: center; }
+.help.err { color: var(--err); }
+
+.btn { min-height: var(--tap); padding: 0 18px; border-radius: 14px; border: 1px solid var(--line); background: var(--card2); font-weight: 600; }
+.btn:active { filter: brightness(1.2); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: #04121f; }
+.btn.big { width: 100%; min-height: 56px; font-size: 18px; }
+.btn.wide { width: 100%; margin-top: 10px; }
+.btn.ghost { background: transparent; }
+.btn.heater { margin-top: 16px; }
+.btn.heater.on { background: var(--heat); border-color: var(--heat); color: #1d0b02; }
+
+.control.off .ring-wrap, .control.off .target-row, .control.off .slider, .control.off .presets, .control.off .boost-card { opacity: .45; }
+.ring-wrap { position: relative; width: min(72vw, 300px); aspect-ratio: 1; margin: 4px auto 8px; }
+.ring { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke-width: 12; }
+.ring-bg { stroke: var(--card2); }
+.ring-arc { stroke: var(--dim); stroke-linecap: round; stroke-dasharray: 100 100; transition: stroke-dashoffset .6s ease, stroke .3s; }
+.ring-arc.heating { stroke: var(--heat); }
+.ring-arc.ready { stroke: var(--ready); }
+.ring-mark { fill: var(--text); stroke: var(--bg); stroke-width: 3; }
+.ring-mark-g { transition: transform .3s ease; }
+.ring-center { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+.small-label { font-size: 13px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+.now { font-size: clamp(56px, 18vw, 80px); font-weight: 700; line-height: 1; font-variant-numeric: tabular-nums; }
+.state { margin-top: 6px; font-size: 15px; color: var(--dim); padding: 0 24px; }
+.state.heating { color: var(--heat); }
+.state.ready { color: var(--ready); }
+.state.boost { color: var(--accent); }
+
+.target-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 4px; }
+.target { text-align: center; flex: 1; }
+.target-num { font-size: 40px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.step { width: 64px; height: 64px; border-radius: 50%; border: 1px solid var(--line); background: var(--card2); font-size: 30px; font-weight: 500; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.step:active:not(:disabled) { background: var(--line); }
+.step.sm { width: var(--tap); height: var(--tap); font-size: 24px; }
+.slider { width: 100%; height: var(--tap); margin: 8px 0 0; accent-color: var(--heat); }
+.presets { display: flex; gap: 10px; margin-top: 6px; }
+.chip { flex: 1; min-height: var(--tap); border-radius: 24px; border: 1px solid var(--line); background: var(--card); font-weight: 600; font-variant-numeric: tabular-nums; }
+.chip.on { border-color: var(--heat); color: var(--heat); }
+
+.boost-card { margin-top: 16px; }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 56px; padding: 6px 0; }
+.row.col { flex-direction: column; align-items: stretch; gap: 0; }
+.row-line { display: flex; justify-content: space-between; align-items: center; min-height: 32px; }
+.row-text { flex: 1; min-width: 0; }
+.row-title { font-weight: 600; }
+.row-sub { color: var(--dim); font-size: 13px; }
+.row-val { color: var(--dim); font-variant-numeric: tabular-nums; }
+.stepper { display: flex; align-items: center; gap: 8px; }
+.step-val { min-width: 56px; text-align: center; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.switch-row { cursor: pointer; }
+.switch { appearance: none; -webkit-appearance: none; flex: none; width: 52px; height: 32px; border-radius: 16px; background: var(--line); position: relative; margin: 0; transition: background .2s; }
+.switch::after { content: ""; position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--text); transition: transform .2s; }
+.switch:checked { background: var(--accent); }
+.switch:checked::after { transform: translateX(20px); }
+.switch:disabled { opacity: .4; }
+
+.sheet { position: fixed; inset: 0; z-index: 5; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(24px + var(--safe-b)); }
+.sheet-top { position: sticky; top: 0; display: flex; align-items: center; gap: 4px; padding: calc(8px + var(--safe-t)) 8px 8px; background: var(--bg); z-index: 1; }
+.sheet-top h2 { margin: 0; font-size: 20px; }
+.sheet-body { max-width: 480px; margin: 0 auto; padding: 0 16px; }
+.sheet-body h3 { margin: 22px 0 4px; font-size: 13px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+.sheet-body .row { border-bottom: 1px solid var(--line); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.seg-btn { min-width: 64px; min-height: 44px; border: 0; background: transparent; font-weight: 600; }
+.seg-btn.on { background: var(--accent); color: #04121f; }
+.info { background: var(--card); border-radius: var(--r); padding: 4px 16px; }
+.info-row { display: flex; justify-content: space-between; gap: 12px; min-height: 44px; align-items: center; border-bottom: 1px solid var(--line); }
+.info-row:last-child { border-bottom: 0; }
+.info-row span:last-child { color: var(--dim); text-align: right; font-variant-numeric: tabular-nums; }
+
+.toast { position: fixed; left: 12px; right: 12px; bottom: calc(12px + var(--safe-b)); z-index: 9; max-width: 480px; margin: 0 auto;
+         display: flex; align-items: center; gap: 12px; padding: 12px 12px 12px 16px; border-radius: 14px; background: var(--card2); border: 1px solid var(--line); box-shadow: 0 8px 24px #0008; }
+.toast.err { border-color: var(--err); }
+.toast span { flex: 1; }
+.toast-btn { min-width: var(--tap); min-height: 40px; border: 0; border-radius: 10px; background: var(--line); font-weight: 600; }
+
+@media (orientation: landscape) and (max-height: 520px) {
+  .main { max-width: 860px; }
+  .control { display: grid; grid-template-columns: auto 1fr; column-gap: 24px; align-items: center; }
+  .ring-wrap { width: min(42vh, 240px); grid-row: 1 / span 8; grid-column: 1; }
+  .control > :not(.ring-wrap) { grid-column: 2; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="brand">Crafty Remote <span id="verTag" class="ver">r20</span></div>
+  <div class="top-right">
+    <span id="batt" class="batt" hidden>
+      <span class="batt-icon" aria-hidden="true"><span id="battFill" class="batt-fill"></span></span>
+      <span id="battText">--</span>
+    </span>
+    <button id="settingsBtn" class="icon-btn" aria-label="Settings">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4L10.7 6a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.3 2.5h4l.3-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="main">
+  <section id="connectCard" class="card connect">
+    <p id="connText" class="conn-text">Not connected</p>
+    <button id="connectBtn" class="btn primary big">Connect</button>
+    <p id="connHelp" class="help">Turn your Crafty on, keep it close, then tap Connect.</p>
+  </section>
+
+  <section id="control" class="control">
+    <div class="ring-wrap">
+      <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="ring-bg" cx="100" cy="100" r="86" pathLength="100"></circle>
+        <circle id="ringArc" class="ring-arc" cx="100" cy="100" r="86" pathLength="100" stroke-dashoffset="100"></circle>
+        <g id="ringMark" class="ring-mark-g"><circle class="ring-mark" cx="186" cy="100" r="7"></circle></g>
+      </svg>
+      <div class="ring-center" aria-live="polite">
+        <div class="small-label">Now</div>
+        <div id="nowTemp" class="now">--</div>
+        <div id="stateText" class="state">Not connected</div>
+      </div>
+    </div>
+
+    <div class="target-row">
+      <button id="minusBtn" class="step" aria-label="Lower the target">&minus;</button>
+      <div class="target">
+        <div class="small-label">Target</div>
+        <div id="targetTemp" class="target-num">--</div>
+      </div>
+      <button id="plusBtn" class="step" aria-label="Raise the target">+</button>
+    </div>
+    <input id="targetSlider" class="slider" type="range" min="104" max="410" step="1" value="365" aria-label="Target temperature">
+    <div class="presets">
+      <button id="preset0" class="chip">--</button>
+      <button id="preset1" class="chip">--</button>
+      <button id="preset2" class="chip">--</button>
+    </div>
+
+    <button id="heaterBtn" class="btn big heater">Start heating</button>
+    <p id="heaterNote" class="help center" hidden></p>
+
+    <div class="card boost-card">
+      <div class="row">
+        <div class="row-text">
+          <div class="row-title">Boost</div>
+          <div id="boostSub" class="row-sub">How much Boost adds. You start Boost and Superboost on the Crafty.</div>
+        </div>
+        <div class="stepper">
+          <button id="boostMinus" class="step sm" aria-label="Less boost">&minus;</button>
+          <span id="boostVal" class="step-val">--</span>
+          <button id="boostPlus" class="step sm" aria-label="More boost">+</button>
+        </div>
+      </div>
+    </div>
+    <p id="autoOffLine" class="help center" hidden></p>
+  </section>
+</main>
+
+<section id="settings" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <header class="sheet-top">
+    <button id="settingsClose" class="icon-btn" aria-label="Close settings">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg>
+    </button>
+    <h2 id="settingsTitle">Settings</h2>
+  </header>
+  <div class="sheet-body">
+    <h3>This page</h3>
+    <div class="row">
+      <div class="row-text"><div class="row-title">Units</div></div>
+      <div class="seg" role="group" aria-label="Units">
+        <button id="unitF" class="seg-btn">°F</button>
+        <button id="unitC" class="seg-btn">°C</button>
+      </div>
+    </div>
+
+    <h3>Your Crafty</h3>
+    <p id="setOffline" class="help">Connect to see and change your Crafty's settings.</p>
+    <div id="ledRow" class="row col">
+      <div class="row-line"><div class="row-title">Light brightness</div><span id="ledVal" class="row-val">--</span></div>
+      <input id="ledSlider" class="slider" type="range" min="0" max="100" step="10" value="50" aria-label="Light brightness">
+    </div>
+    <label id="vibRow" class="row switch-row">
+      <div class="row-text"><div class="row-title">Vibration</div><div class="row-sub">Buzzes when it's ready</div></div>
+      <input id="vibSwitch" type="checkbox" class="switch">
+    </label>
+    <label id="chargeRow" class="row switch-row">
+      <div class="row-text"><div class="row-title">Charging light</div><div class="row-sub">Shows the light while it charges</div></div>
+      <input id="chargeSwitch" type="checkbox" class="switch">
+    </label>
+    <div id="autoOffRow" class="row">
+      <div class="row-text"><div class="row-title">Auto shut-off</div><div class="row-sub">Turns itself off after this long unused</div></div>
+      <span id="autoOffVal" class="row-val">--</span>
+    </div>
+    <button id="findBtn" class="btn wide">Find my Crafty</button>
+
+    <h3>Device</h3>
+    <div class="info">
+      <div class="info-row"><span>Model</span><span id="infoModel">--</span></div>
+      <div class="info-row"><span>Firmware</span><span id="infoFw">--</span></div>
+      <div class="info-row"><span>Bluetooth firmware</span><span id="infoBle">--</span></div>
+      <div class="info-row"><span>Serial</span><span id="infoSerial">--</span></div>
+      <div class="info-row"><span>Heater use</span><span id="infoUse">--</span></div>
+      <div class="info-row"><span>Battery</span><span id="infoBatt">--</span></div>
+    </div>
+    <button id="disconnectBtn" class="btn wide">Disconnect</button>
+    <button id="forgetBtn" class="btn wide ghost">Use a different Crafty</button>
+
+    <h3>About</h3>
+    <p class="help">Crafty Remote <span id="aboutVer">r20</span>. Not made by Storz &amp; Bickel. Everything stays on this phone; the page sends nothing anywhere.</p>
+  </div>
+</section>
+
+<div id="toast" class="toast" role="status" hidden>
+  <span id="toastText"></span>
+  <button id="toastClose" class="toast-btn">OK</button>
+</div>
+<script>
+"use strict";
+// Bump on every build. The build number (the last word) is shown at the top of the page and in Settings.
+const VERSION = "2026-12-07 r20";
+const BUILD = VERSION.split(" ").pop();
+// ---- The Crafty's Bluetooth map ----
+// Checked Dec 7, 2026 against two open-source projects that talk to the Crafty: reactive-volcano-app
+// (firsttris, docs/protocol.md) and snb-ble (lorek123, protocol.py), plus our own recordings from a Crafty+ on
+// firmware V04.26. Only values both describe the same way are used. Nothing here writes an unlabeled value.
+const SUFFIX = "-4c45-4b43-4942-265a524f5453";
+const U = h => h.padStart(8, "0") + SUFFIX;
+const SVC = { control: U("1"), info: U("2"), status: U("3") };
+const CH = {
+  current:     ["control", U("11")],  // chamber temperature, °C x10 (°F x10 when the Crafty is set to °F). Notifies
+  target:      ["control", U("21")],  // target, same format. Read and write
+  boost:       ["control", U("31")],  // how much Boost adds, °C x10. Read and write
+  battery:     ["control", U("41")],  // percent. Notifies
+  led:         ["control", U("51")],  // light brightness 0-100. Read and write
+  autoOffSet:  ["control", U("61")],  // auto shut-off time in seconds. Only read here: changing it needs an unlock code
+  autoOffLeft: ["control", U("71")],  // seconds left before it shuts off. Notifies
+  heaterOn:    ["control", U("81")],  // write 0x0000
+  heaterOff:   ["control", U("91")],  // write 0x0000
+  firmware:    ["info",    U("32")],  // text, like "V04.26"
+  serial:      ["info",    U("52")],  // text, first 8 characters
+  bleFw:       ["info",    U("72")],  // Bluetooth firmware: 3 bytes, major.minor.patch
+  useHours:    ["status",  U("23")],  // heater use, whole hours
+  useMins:     ["status",  U("1e3")], // ...plus minutes
+  battReg:     ["status",  U("63")],  // battery register: 0x50 (both bits) = full
+  battReg2:    ["status",  U("73")],  // battery register 2: bit 13 = charger supplying power
+  power:       ["status",  U("83")],  // bit 0 = charger plugged in
+  project:     ["status",  U("93")],  // heater, Boost, Superboost, at temperature. Notifies (newer firmware)
+  status2:     ["status",  U("1c3")]  // settings bits, see BIT. Read and write the whole value
+};
+// Values the Crafty pushes when they change. The rest are read on connect and every few seconds.
+const NOTIFY = ["current", "battery", "project", "status2", "autoOffLeft"];
+const BIT = {
+  HEATER: 1 << 4, BOOST: 1 << 5, SUPER: 1 << 6, READY: 1 << 8,   // project register
+  NO_VIBRATION: 1 << 0, NO_CHARGE_LIGHT: 1 << 1, FIND: 1 << 3,    // status register 2 (the first two mean "off" when set)
+  CHARGER: 1 << 0,                                                // power
+  SUPPLYING: 1 << 13,                                             // battery register 2
+  FULL: 0x50                                                      // battery register, both bits
+};
+// S&B: Crafty+ goes up to 210 °C / 410 °F. Boost is capped at 30 °C here, the same as Superboost's +30.
+const LIM = { MIN: 40, MAX: 210, BOOST_MAX: 30 };
+const CFG = { connectTimeout: 12000, opTimeout: 6000, retry: [1000, 2000, 4000, 8000, 15000, 30000, 30000], poll: 5000, settle: 600 };
+
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const u16 = dv => !dv || dv.byteLength === 0 ? 0 : dv.byteLength === 1 ? dv.getUint8(0) : dv.getUint16(0, true);
+const enc16 = v => { const b = new ArrayBuffer(2); new DataView(b).setUint16(0, Math.round(v) & 0xffff, true); return b; };
+const text = dv => new TextDecoder().decode(new Uint8Array(dv.buffer, dv.byteOffset, dv.byteLength)).replace(/\0+$/, "").trim();
+const bleVersion = dv => dv.byteLength >= 3 ? `${dv.getUint8(0)}.${dv.getUint8(1)}.${dv.getUint8(2)}` : String(u16(dv));
+// Firmware 3.x and newer is a Crafty+ (both sources). "V04.26" -> 4
+const fwMajor = fw => { const m = /^V?0*(\d+)\./i.exec(String(fw).trim()); return m ? +m[1] : NaN; };
+const now = () => Date.now();
+// ---- Saved choices ----
+// Only the °F/°C choice is saved, on this phone. The key is the same one older builds used, so the choice carries over.
+// Blocked or full storage never stops the page: it just doesn't remember.
+const KEY = { unit: "crafty-unit" };
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+};
+// ---- State ----
+// What the page knows. Device values stay null until the Crafty reports them, so nothing made-up is ever shown.
+const S = {
+  device: null, chars: {}, connected: false, connecting: false, reconnecting: false, userDisc: false, everConnected: false, retryT: null,
+  current: null, target: null, boost: null, battery: null, led: null, project: 0, status2: null, power: 0, battReg: null, battReg2: 0,
+  autoOffSet: null, autoOffLeft: null, useH: null, useM: null, fw: "", serial: "", bleFw: "", devF: false,
+  unit: "F", heaterBusy: false, flagBusy: false, seen: {}
+};
+{ const u = store.get(KEY.unit); if (u === "C" || u === "F") S.unit = u; }
+let dragging = false; // true while a finger is on the temperature slider
+// ---- Talking to the Crafty ----
+// The Crafty takes one operation at a time. Taps jump ahead of background reads, a read that's already waiting
+// isn't queued twice, and nothing waits forever: a stuck operation times out and the next one runs.
+const ERR = (name, message = "") => Object.assign(new Error(message), { name });
+const withTimeout = (p, ms) => new Promise((res, rej) => {
+  const t = setTimeout(() => rej(ERR("TimeoutError", "the Crafty didn't answer")), ms);
+  p.then(v => { clearTimeout(t); res(v); }, e => { clearTimeout(t); rej(e); });
+});
+const ops = []; let opBusy = false;
+function gatt(fn, o = {}) {
+  if (o.key) { const q = ops.find(x => x.key === o.key); if (q) return q.p; }
+  const op = { fn, key: o.key || null, prio: !!o.prio, timeout: o.timeout || CFG.opTimeout };
+  op.p = new Promise((res, rej) => { op.res = res; op.rej = rej; });
+  if (op.prio) { const i = ops.findIndex(x => !x.prio); i < 0 ? ops.push(op) : ops.splice(i, 0, op); } else ops.push(op);
+  pump();
+  return op.p;
+}
+async function pump() {
+  if (opBusy) return;
+  const op = ops.shift(); if (!op) return;
+  opBusy = true;
+  try { op.res(await withTimeout(Promise.resolve().then(op.fn), op.timeout)); } catch (e) { op.rej(e); }
+  opBusy = false; pump();
+}
+const flushOps = () => { for (const op of ops.splice(0)) op.rej(ERR("NetworkError", "the connection dropped")); };
+const has = k => !!S.chars[k];
+const rawRead = k => S.chars[k].readValue();
+const rawWrite = (k, buf) => { const c = S.chars[k]; return (c.writeValueWithResponse || c.writeValue).call(c, buf); };
+const read = k => has(k) ? gatt(() => rawRead(k), { key: "r:" + k }) : Promise.resolve(null);
+const write = (k, buf) => has(k) ? gatt(() => rawWrite(k, buf), { prio: true }) : Promise.reject(new Error("your Crafty doesn't offer this over Bluetooth"));
+// Read, change and write back one value as a single step, so nothing can slip in between.
+const update = (k, change) => has(k) ? gatt(async () => { const v = u16(await rawRead(k)); const n = change(v); await rawWrite(k, enc16(n)); return n; }, { prio: true })
+                                      : Promise.reject(new Error("your Crafty doesn't offer this over Bluetooth"));
+// ---- °F and °C ----
+// Inside the page everything is °C. Only what's shown and typed is in your chosen unit.
+const toU = c => S.unit === "F" ? c * 9 / 5 + 32 : c;
+const fromU = v => S.unit === "F" ? (v - 32) * 5 / 9 : v;
+const dU = c => S.unit === "F" ? c * 9 / 5 : c; // a difference, like Boost
+const fmt = c => c == null ? "--" : String(Math.round(toU(c)));
+const deg = () => "°" + S.unit;
+const PRESETS = { C: [180, 195, 205], F: [365, 380, 400] }; // 180 °C is S&B's base, 195 °C its Boost level
+const snapC = c => clamp(fromU(Math.round(toU(c))), LIM.MIN, LIM.MAX); // whole degrees in your unit
+const limU = () => [Math.ceil(toU(LIM.MIN)), Math.floor(toU(LIM.MAX))];
+// A Crafty set to °F reports its target in °F x10. Anything over 210 can only be °F.
+const fToC = f => (f - 32) / 1.8;
+function readTarget(dv) { const t = u16(dv) / 10; if (t > LIM.MAX) { S.devF = true; return fToC(t); } if (t >= LIM.MIN) S.devF = false; return t; }
+// The chamber never reaches 260 °C, so a reading over 260 is °F too
+function readCurrent(dv) { const t = u16(dv) / 10; if (t > 260 && t <= 450) S.devF = true; return S.devF ? fToC(t) : t; }
+// Writes go back in the Crafty's own unit. Boost is assumed to follow it (a difference, so x1.8). Not confirmed on a
+// Crafty set to °F; reading and writing back gives the same raw number either way.
+const rawTarget = c => enc16((S.devF ? c * 1.8 + 32 : c) * 10);
+const rawBoost = c => enc16((S.devF ? c * 1.8 : c) * 10);
+const readBoost = dv => u16(dv) / 10 / (S.devF ? 1.8 : 1);
+// ---- Screen helpers ----
+// Lookups are cached, and put() only touches the page when a value really changed. render() asks for one redraw per
+// frame, so a burst of Bluetooth readings costs one redraw.
+const EL = {};
+const $ = id => EL[id] || (EL[id] = document.getElementById(id));
+const memo = new WeakMap();
+function put(el, k, v) {
+  // Checkboxes and sliders also change under your finger, so they're compared with what the page shows right now
+  if (k === "checked" || k === "value") { if (el[k] !== v) el[k] = v; return; }
+  let m = memo.get(el); if (!m) memo.set(el, m = {});
+  if (m[k] === v) return;
+  m[k] = v;
+  if (k === "text") el.textContent = v;
+  else if (k === "class") el.className = v;
+  else if (k === "hidden" || k === "disabled") el[k] = v;
+  else if (k[0] === "@") el.setAttribute(k.slice(1), v);
+  else el.style[k] = v;
+}
+let booted = false, framePending = false;
+const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : f => setTimeout(f, 16);
+function render() {
+  if (!booted || framePending) return;
+  framePending = true;
+  raf(() => { framePending = false; draw(); });
+}
+// One message at a time at the bottom. Errors stay until you tap OK; other messages fade on their own.
+let toastT = null;
+function toast(msg, ms = 3500, kind = "") {
+  $("toastText").textContent = msg;
+  $("toast").className = "toast" + (kind ? " " + kind : "");
+  $("toast").hidden = false;
+  clearTimeout(toastT);
+  if (ms) toastT = setTimeout(() => { $("toast").hidden = true; }, ms);
+}
+const fail = msg => { toast(msg, 0, "err"); buzz([30, 40, 30]); };
+const hideToast = () => { clearTimeout(toastT); $("toast").hidden = true; };
+const buzz = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
+// ---- Drawing ----
+// The one place the screen is updated from S. Everything shown comes from what the Crafty last reported.
+const heaterOn = () => !!(S.project & BIT.HEATER);
+const boostOn = () => !!(S.project & BIT.BOOST);
+const superOn = () => !!(S.project & BIT.SUPER);
+// What the Crafty is heating to right now. Superboost has no setting of its own over Bluetooth, so it isn't guessed.
+const aimC = () => S.target == null ? null : boostOn() && S.boost != null ? clamp(S.target + S.boost, LIM.MIN, LIM.MAX) : S.target;
+const readyNow = () => heaterOn() && (!!(S.project & BIT.READY) || (S.current != null && aimC() != null && !superOn() && S.current >= aimC() - 1));
+const frac = c => clamp((c - LIM.MIN) / (LIM.MAX - LIM.MIN), 0, 1);
+const charger = () => !!(S.power & BIT.CHARGER) || !!(S.battReg2 & BIT.SUPPLYING);
+const full = () => charger() && S.battReg != null && (S.battReg & BIT.FULL) === BIT.FULL;
+const mmss = s => `${Math.floor(s / 60)}:${String(Math.round(s % 60)).padStart(2, "0")}`;
+const howLong = s => s % 60 ? mmss(s) : `${s / 60} min`;
+const isPlus = () => fwMajor(S.fw) >= 3;
+
+function connLine() {
+  if (S.connected) return "Connected";
+  if (S.connecting) return "Connecting…";
+  if (S.reconnecting) return "Lost the Crafty. Getting it back…";
+  return S.everConnected ? "Disconnected" : "Not connected";
+}
+
+function draw() {
+  const on = S.connected, live = on && !S.connecting;
+  const [lo, hi] = limU();
+  // Connection card
+  put($("connectCard"), "hidden", on);
+  put($("connText"), "text", connLine());
+  put($("connectBtn"), "text", S.connecting ? "Connecting…" : S.reconnecting ? "Reconnect now" : S.everConnected ? "Reconnect" : "Connect");
+  put($("connectBtn"), "disabled", S.connecting);
+  const why = navigator.bluetooth ? "" : noBluetoothReason();
+  put($("connHelp"), "text", why || (S.reconnecting ? "Keep the Crafty on and close. It reconnects by itself." : "Turn your Crafty on, keep it close, then tap Connect."));
+  put($("connHelp"), "class", why ? "help err" : "help");
+  put($("control"), "class", live ? "control" : "control off");
+
+  // Battery in the top bar
+  put($("batt"), "hidden", !on || S.battery == null);
+  if (S.battery != null) {
+    const b = clamp(S.battery, 0, 100);
+    put($("battFill"), "width", Math.round(b * 0.2) + "px");
+    put($("battFill"), "background", charger() ? "var(--accent)" : b <= 15 ? "var(--err)" : "var(--ready)");
+    put($("battText"), "text", b + "%" + (charger() ? full() ? " · full" : " · charging" : ""));
+  }
+
+  // Ring and readouts
+  const heating = live && heaterOn(), ready = live && readyNow();
+  put($("nowTemp"), "text", live ? fmt(S.current) + (S.current == null ? "" : "°") : "--");
+  put($("ringArc"), "@stroke-dashoffset", String(live && S.current != null ? Math.round((1 - frac(S.current)) * 1000) / 10 : 100));
+  put($("ringArc"), "@class", "ring-arc" + (ready ? " ready" : heating ? " heating" : ""));
+  const aim = aimC();
+  put($("ringMark"), "hidden", !live || aim == null);
+  if (aim != null) put($("ringMark"), "@transform", `rotate(${Math.round(frac(aim) * 3600) / 10} 100 100)`);
+  let st = "Heater off", cls = "state";
+  if (!live) st = connLine();
+  else if (superOn()) { st = "Superboost on"; cls += " boost"; }
+  else if (heating && boostOn()) { st = ready ? `Boost ready at ${fmt(aim)}°` : `Boosting to ${fmt(aim)}°`; cls += ready ? " ready" : " boost"; }
+  else if (ready) { st = "Ready"; cls += " ready"; }
+  else if (heating) { st = `Heating to ${fmt(aim)}°`; cls += " heating"; }
+  put($("stateText"), "text", st);
+  put($("stateText"), "class", cls);
+
+  // Target
+  const canT = live && has("target") && S.target != null;
+  put($("targetTemp"), "text", canT ? fmt(S.target) + deg() : "--");
+  const tU = S.target == null ? null : Math.round(toU(S.target));
+  put($("minusBtn"), "disabled", !canT || tU <= lo);
+  put($("plusBtn"), "disabled", !canT || tU >= hi);
+  put($("targetSlider"), "@min", String(lo));
+  put($("targetSlider"), "@max", String(hi));
+  put($("targetSlider"), "disabled", !canT);
+  if (canT && !dragging) put($("targetSlider"), "value", String(tU)); // never move the slider under your finger
+  PRESETS[S.unit].forEach((p, i) => {
+    const b = $("preset" + i);
+    put(b, "text", p + "°");
+    put(b, "disabled", !canT);
+    put(b, "class", "chip" + (canT && tU === p ? " on" : ""));
+  });
+
+  // Heater
+  const canH = live && has("heaterOn") && has("heaterOff");
+  put($("heaterBtn"), "text", S.heaterBusy ? (S.heaterBusy === "on" ? "Starting…" : "Stopping…") : heating ? "Stop heating" : "Start heating");
+  put($("heaterBtn"), "class", "btn big heater" + (heating ? " on" : ""));
+  put($("heaterBtn"), "disabled", !canH || !!S.heaterBusy);
+  put($("heaterNote"), "hidden", !live || canH);
+  put($("heaterNote"), "text", "This Crafty's firmware doesn't take heater on and off over Bluetooth. Use its button; everything else here still works.");
+
+  // Boost
+  const canB = live && has("boost") && S.boost != null;
+  put($("boostVal"), "text", canB ? "+" + Math.round(dU(S.boost)) + "°" : "--");
+  put($("boostMinus"), "disabled", !canB || S.boost <= 0);
+  put($("boostPlus"), "disabled", !canB || Math.round(dU(S.boost)) >= Math.round(dU(LIM.BOOST_MAX)));
+
+  // Auto shut-off countdown (only worth showing while heating)
+  const left = S.autoOffLeft;
+  put($("autoOffLine"), "hidden", !heating || left == null);
+  if (left != null) put($("autoOffLine"), "text", `Shuts itself off in ${mmss(left)} if it isn't used`);
+
+  drawSettings(live);
+}
+
+function drawSettings(live) {
+  put($("unitF"), "class", "seg-btn" + (S.unit === "F" ? " on" : ""));
+  put($("unitC"), "class", "seg-btn" + (S.unit === "C" ? " on" : ""));
+  put($("unitF"), "@aria-pressed", String(S.unit === "F"));
+  put($("unitC"), "@aria-pressed", String(S.unit === "C"));
+  put($("setOffline"), "hidden", live);
+  // A setting the Crafty doesn't offer is hidden, not shown broken
+  put($("ledRow"), "hidden", live && !has("led"));
+  put($("ledSlider"), "disabled", !live || S.led == null);
+  if (S.led != null) { put($("ledSlider"), "value", String(clamp(Math.round(S.led / 10) * 10, 0, 100))); put($("ledVal"), "text", live ? S.led + "%" : "--"); }
+  if (!live) put($("ledVal"), "text", "--");
+  const reg = live && has("status2") && S.status2 != null;
+  put($("vibRow"), "hidden", live && !has("status2"));
+  put($("chargeRow"), "hidden", live && !has("status2"));
+  put($("vibSwitch"), "disabled", !reg || S.flagBusy);
+  put($("chargeSwitch"), "disabled", !reg || S.flagBusy);
+  if (reg) { put($("vibSwitch"), "checked", !(S.status2 & BIT.NO_VIBRATION)); put($("chargeSwitch"), "checked", !(S.status2 & BIT.NO_CHARGE_LIGHT)); }
+  put($("autoOffRow"), "hidden", live && !has("autoOffSet"));
+  put($("autoOffVal"), "text", live && S.autoOffSet != null ? howLong(S.autoOffSet) : "--");
+  put($("findBtn"), "hidden", live && !(has("status2") && isPlus()));
+  put($("findBtn"), "disabled", !reg || S.flagBusy);
+  // Device info
+  put($("infoModel"), "text", S.fw ? (isPlus() ? "Crafty+" : "Crafty") : "--");
+  put($("infoFw"), "text", S.fw || "--");
+  put($("infoBle"), "text", S.bleFw || "--");
+  put($("infoSerial"), "text", S.serial || "--");
+  put($("infoUse"), "text", S.useH == null ? "--" : `${S.useH} h${S.useM == null ? "" : " " + S.useM + " min"}`);
+  put($("infoBatt"), "text", live && S.battery != null ? S.battery + "%" + (charger() ? full() ? ", full" : ", charging" : "") : "--");
+  put($("disconnectBtn"), "hidden", !live && !S.reconnecting);
+  put($("forgetBtn"), "hidden", !S.device);
+}
+// ---- Changing things on the Crafty ----
+// Every change is read back from the Crafty afterwards, so the screen shows what it really took, not what we asked.
+// A change that fails puts the screen back to the Crafty's value and says why.
+async function readBack(k) { try { apply(k, await read(k)); } catch (e) {} render(); }
+const why = e => (e && e.message ? e.message : "it didn't answer").replace(/\.$/, "");
+
+// Temperature: drags and repeated taps are gathered into one write once you stop for a moment.
+let tTimer = null;
+function setTarget(c, delay = 300) {
+  if (!S.connected || !has("target")) return;
+  S.target = snapC(c);
+  render();
+  clearTimeout(tTimer);
+  tTimer = setTimeout(sendTarget, delay);
+}
+async function sendTarget() {
+  tTimer = null;
+  const want = S.target;
+  try {
+    await write("target", rawTarget(want));
+    // The official app writes Boost again after every target change so the Crafty keeps it (snb-ble, from the S&B app)
+    if (S.boost != null && has("boost")) await write("boost", rawBoost(S.boost));
+  } catch (e) { if (S.connected) fail(`Couldn't set the temperature: ${why(e)}.`); }
+  if (!tTimer) await readBack("target");
+}
+const nudge = dir => { if (S.target != null) setTarget(fromU(Math.round(toU(S.target)) + dir)); };
+
+let bTimer = null;
+const dFromU = v => S.unit === "F" ? v * 5 / 9 : v; // a difference in your unit, back to °C
+function setBoost(c) {
+  if (!S.connected || S.boost == null || !has("boost")) return;
+  S.boost = clamp(c, 0, LIM.BOOST_MAX);
+  render();
+  clearTimeout(bTimer);
+  bTimer = setTimeout(async () => {
+    bTimer = null;
+    try { await write("boost", rawBoost(S.boost)); } catch (e) { if (S.connected) fail(`Couldn't set Boost: ${why(e)}.`); }
+    if (!bTimer) await readBack("boost");
+  }, 300);
+}
+// One whole degree in your unit at a time
+const nudgeBoost = dir => { if (S.boost != null) setBoost(dFromU(Math.round(dU(S.boost)) + dir)); };
+
+async function toggleHeater() {
+  if (!S.connected || S.heaterBusy) return;
+  const on = !heaterOn();
+  S.heaterBusy = on ? "on" : "off"; buzz(10); render();
+  try {
+    // A temperature still waiting to go out goes first, so heating starts at the number on screen
+    if (tTimer) { clearTimeout(tTimer); await sendTarget(); }
+    await write(on ? "heaterOn" : "heaterOff", enc16(0));
+    await new Promise(r => setTimeout(r, CFG.settle));
+    apply("project", await read("project"));
+    if (on && !heaterOn()) fail("The Crafty didn't start heating. It can refuse while it's charging, asleep or too low on battery. Press its button once and try again.");
+    if (!on && heaterOn()) fail("The Crafty is still heating. Try again, or hold its button to switch it off.");
+  } catch (e) { if (S.connected) fail(`Couldn't switch the heater: ${why(e)}.`); }
+  S.heaterBusy = false; render();
+}
+
+let lTimer = null;
+function setLed(v) {
+  if (!S.connected || !has("led")) return;
+  S.led = clamp(Math.round(+v), 0, 100); render();
+  clearTimeout(lTimer);
+  lTimer = setTimeout(async () => {
+    lTimer = null;
+    try { await write("led", enc16(S.led)); } catch (e) { if (S.connected) fail(`Couldn't set the brightness: ${why(e)}.`); }
+    if (!lTimer) await readBack("led");
+  }, 250);
+}
+
+// Settings stored as bits of one value: read it fresh, change only that bit, write it back, then read it again.
+async function setFlag(bit, set, what) {
+  if (!S.connected || S.flagBusy || !has("status2")) return;
+  S.flagBusy = true; render();
+  try {
+    S.status2 = await update("status2", v => set ? v | bit : v & ~bit);
+    await new Promise(r => setTimeout(r, 150));
+    await readBack("status2");
+    if (S.status2 != null && !!(S.status2 & bit) !== set) fail(`The Crafty didn't keep the ${what} change.`);
+  } catch (e) { if (S.connected) fail(`Couldn't change ${what}: ${why(e)}.`); await readBack("status2"); }
+  S.flagBusy = false; render();
+}
+const setVibration = on => setFlag(BIT.NO_VIBRATION, !on, "vibration");
+const setChargeLight = on => setFlag(BIT.NO_CHARGE_LIGHT, !on, "the charging light");
+async function findDevice() {
+  if (!S.connected || S.flagBusy) return;
+  S.flagBusy = true; render();
+  try { await update("status2", v => v | BIT.FIND); toast("Your Crafty should be buzzing and blinking now.", 4000); }
+  catch (e) { if (S.connected) fail(`Find didn't work: ${why(e)}.`); }
+  S.flagBusy = false; await readBack("status2");
+}
+// ---- Connecting ----
+// Turns a browser or Bluetooth error into a plain reason and what to do. Returns null for "you cancelled".
+function explain(e) {
+  const n = e && e.name, m = (e && e.message) || "";
+  if (n === "NotFoundError" && /cancel/i.test(m)) return null;
+  if (n === "WrongDevice") return "That isn't a Crafty. Tap Connect and pick the one named STORZ&BICKEL or Crafty.";
+  if (n === "Busy") return "Your Crafty is already being controlled from another tab of this page. Use that tab, or close it and tap Connect here.";
+  if (n === "TimeoutError") return "The Crafty didn't answer in time. Press its button once to wake it, keep it close, and tap Connect again.";
+  if (n === "NotFoundError" && /adapter|off|not available|unavailable/i.test(m)) return "Bluetooth looks switched off on this phone. Turn it on, then tap Connect.";
+  if (n === "NotFoundError") return "No Crafty showed up. Press its button once to wake it, keep it close, and make sure no other phone or app is connected to it.";
+  if (n === "SecurityError" || n === "NotAllowedError") return "Bluetooth isn't allowed for this page. In Chrome, tap the icon left of the address, allow Bluetooth (and Nearby devices if your phone asks), then try again.";
+  if (n === "NetworkError" || /gatt|connection|disconnected/i.test(m)) return "The Crafty stopped answering. Keep it close and switched on, make sure nothing else is connected to it, then tap Connect.";
+  return "Couldn't connect" + (m ? ": " + m.replace(/\.$/, "") : "") + ". Turn the Crafty off and on, then try again.";
+}
+// Why this browser can't use Bluetooth at all. Shown under the Connect button straight away.
+function noBluetoothReason() {
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPad|iPod/.test(ua)) return "iPhones and iPads don't allow Bluetooth in web pages. A browser app made for it, such as Bluefy, can open this page.";
+  if (/Firefox|FxiOS/.test(ua)) return "Firefox can't use Bluetooth. Open this page in Chrome instead.";
+  if (!window.isSecureContext || /^(file|content):$/.test(location.protocol)) return "Chrome only allows Bluetooth on pages opened from an https:// web address. Open the page from your site instead of a saved file.";
+  return "This browser can't use Bluetooth. Open the page in Chrome on Android (not Firefox, and not a viewer inside another app).";
+}
+
+// Only one tab may drive the Crafty, so two tabs can't fight over it. Uses the browser's lock service where there is one.
+let releaseControl = null;
+function takeControl() {
+  if (releaseControl) return Promise.resolve(true);
+  if (!navigator.locks || !navigator.locks.request) return Promise.resolve(true);
+  return new Promise(res => {
+    navigator.locks.request("crafty-control", { ifAvailable: true }, lock => {
+      if (!lock) { res(false); return; }
+      res(true);
+      return new Promise(r => { releaseControl = () => { releaseControl = null; r(); }; });
+    }).catch(() => res(true));
+  });
+}
+const giveBackControl = () => { if (releaseControl) releaseControl(); };
+
+// Readings outside what a Crafty can report (a glitch, a half-received value) are ignored, so one bad packet can't
+// fake a battery drop or a target change.
+const SANE = { current: [0, 260], target: [LIM.MIN - 1, LIM.MAX + 1], boost: [0, LIM.BOOST_MAX + 1], battery: [0, 100], led: [0, 100], autoOffSet: [10, 3600], autoOffLeft: [0, 3600] };
+const sane = (k, v) => !SANE[k] || (isFinite(v) && v >= SANE[k][0] && v <= SANE[k][1]);
+function apply(k, dv) {
+  if (!dv || !dv.byteLength) return;
+  S.seen[k] = now();
+  let v;
+  if (k === "current") { v = readCurrent(dv); if (sane(k, v)) S.current = v; }
+  else if (k === "target") { v = readTarget(dv); if (sane(k, v) && !tTimer && !dragging) S.target = v; } // never jump under your finger
+  else if (k === "boost") { v = readBoost(dv); if (sane(k, v) && !bTimer) S.boost = v; }
+  else if (k === "battery") { v = u16(dv); if (sane(k, v)) S.battery = v; }
+  else if (k === "led") { v = u16(dv); if (sane(k, v) && !lTimer) S.led = v; }
+  else if (k === "autoOffSet") { v = u16(dv); if (sane(k, v)) S.autoOffSet = v; }
+  else if (k === "autoOffLeft") { v = u16(dv); if (sane(k, v)) S.autoOffLeft = v; }
+  else if (k === "project") S.project = u16(dv);
+  else if (k === "status2") S.status2 = u16(dv);
+  else if (k === "power") S.power = u16(dv);
+  else if (k === "battReg") S.battReg = u16(dv);
+  else if (k === "battReg2") S.battReg2 = u16(dv);
+  else if (k === "useHours") S.useH = u16(dv);
+  else if (k === "useMins") S.useM = u16(dv);
+}
+// Target first, so the Crafty's °F/°C setting is known before the chamber temperature is read.
+const ALL = ["target", "current", "boost", "battery", "led", "project", "status2", "power", "battReg", "battReg2", "useHours", "useMins", "autoOffSet", "autoOffLeft"];
+const POLLED = ["project", "status2", "battery", "power", "battReg", "battReg2", "current"];
+async function refresh(all) {
+  const t = now();
+  for (const k of all ? ALL : POLLED) {
+    if (!has(k)) continue;
+    if (!all && t - (S.seen[k] || 0) < CFG.poll - 500) continue; // the Crafty told us recently, no need to ask
+    try { apply(k, await read(k)); } catch (e) { if (!S.connected && !S.connecting) return; }
+  }
+}
+let pollT = null;
+function startPolling() {
+  clearInterval(pollT);
+  pollT = setInterval(async () => { if (!S.connected) return; await refresh(false); render(); }, CFG.poll);
+}
+
+// connect() is the Connect button; connect({auto: true}) gets the Crafty back after a dropout, quietly.
+async function connect(opts = {}) {
+  const auto = !!opts.auto;
+  if (S.connecting || S.connected) return S.connected;
+  if (!auto) { hideToast(); stopReconnect(); }
+  if (!navigator.bluetooth) { fail(noBluetoothReason()); return false; }
+  S.connecting = true; S.userDisc = false; render();
+  try {
+    if (!(await takeControl())) throw ERR("Busy");
+    if (!S.device) {
+      S.device = await navigator.bluetooth.requestDevice({
+        // Named filters catch Crafties by their usual names; the service filter catches any device that offers the
+        // Crafty's control service, whatever it's called.
+        filters: [{ namePrefix: "STORZ&BICKEL" }, { namePrefix: "Storz&Bickel" }, { namePrefix: "S&B" }, { namePrefix: "CRAFTY" }, { services: [SVC.control] }],
+        optionalServices: [SVC.control, SVC.info, SVC.status]
+      });
+      S.device.addEventListener("gattserverdisconnected", onDisconnect);
+    }
+    const server = await withTimeout(S.device.gatt.connect(), CFG.connectTimeout);
+    // Features come from what this Crafty actually offers, not from its model name. Anything missing is left out
+    // and its control is hidden or explained, so an older firmware still gets everything it can do.
+    const svcs = {};
+    for (const k of Object.keys(SVC)) { try { svcs[k] = await gatt(() => server.getPrimaryService(SVC[k])); } catch (e) {} }
+    if (!svcs.control) throw ERR("WrongDevice");
+    S.chars = {}; S.seen = {};
+    for (const [k, [sv, uuid]] of Object.entries(CH)) {
+      if (!svcs[sv]) continue;
+      try { S.chars[k] = await gatt(() => svcs[sv].getCharacteristic(uuid)); } catch (e) {}
+    }
+    if (!has("current") && !has("target")) throw ERR("WrongDevice");
+    try { const v = await read("firmware"); if (v) S.fw = text(v); } catch (e) {}
+    try { const v = await read("serial"); if (v) S.serial = text(v).slice(0, 8); } catch (e) {}
+    try { const v = await read("bleFw"); if (v && v.byteLength) S.bleFw = bleVersion(v); } catch (e) {}
+    await refresh(true);
+    for (const k of NOTIFY) {
+      const c = S.chars[k]; if (!c || c._crafty) continue;
+      c._crafty = true; // one listener per characteristic, even after a reconnect hands back the same object
+      c.addEventListener("characteristicvaluechanged", ev => { apply(k, ev.target.value); render(); });
+      try { await gatt(() => c.startNotifications()); } catch (e) { /* the regular reads cover it */ }
+    }
+    S.connected = true; S.everConnected = true; S.reconnecting = false;
+    startPolling(); keepAwake();
+    S.connecting = false; render();
+    return true;
+  } catch (e) {
+    if (e && e.name === "WrongDevice") forgetQuietly(); // so the next tap offers the device list again
+    try { S.device && S.device.gatt.connected && S.device.gatt.disconnect(); } catch (x) {}
+    S.connecting = false;
+    if (!auto) {
+      if (!(e && e.name === "Busy")) giveBackControl();
+      const w = explain(e); if (w) fail(w);
+    }
+    render();
+    return false;
+  }
+}
+// A dropout you didn't ask for (out of range, phone slept, Crafty switched off) starts a quiet reconnect loop.
+function onDisconnect() {
+  const was = S.connected;
+  S.connected = false; clearInterval(pollT); flushOps();
+  clearTimeout(tTimer); tTimer = null; clearTimeout(bTimer); bTimer = null; clearTimeout(lTimer); lTimer = null; // unsent changes are dropped; the Crafty's values are read again on reconnect
+  S.heaterBusy = false; S.flagBusy = false;
+  if (!was) return;
+  if (S.userDisc) { giveBackControl(); releaseWake(); }
+  else startReconnect();
+  render();
+}
+function startReconnect() {
+  stopReconnect(); S.reconnecting = true;
+  let i = 0;
+  const attempt = async () => {
+    S.retryT = null;
+    if (!S.reconnecting) return;
+    if (await connect({ auto: true })) { toast("Reconnected.", 2500); return; }
+    if (!S.reconnecting) return;
+    if (i < CFG.retry.length) { S.retryT = setTimeout(attempt, CFG.retry[i++]); render(); return; }
+    S.reconnecting = false; giveBackControl(); releaseWake();
+    fail("Lost the Crafty and couldn't get it back. Make sure it's on and close by, then tap Reconnect.");
+    render();
+  };
+  S.retryT = setTimeout(attempt, CFG.retry[i++]);
+  render();
+}
+function stopReconnect() { clearTimeout(S.retryT); S.retryT = null; S.reconnecting = false; }
+function disconnect() {
+  S.userDisc = true; stopReconnect();
+  if (S.connected) { try { S.device && S.device.gatt.disconnect(); } catch (e) {} onDisconnect(); }
+  giveBackControl(); releaseWake(); render();
+}
+function forgetQuietly() {
+  if (S.device) S.device.removeEventListener("gattserverdisconnected", onDisconnect);
+  S.device = null; S.fw = ""; S.serial = ""; S.bleFw = ""; S.useH = S.useM = null;
+}
+// "Use a different Crafty": let go of this one, so Connect shows the device list again
+function forgetDevice() { disconnect(); forgetQuietly(); S.everConnected = false; closeSettings(); render(); }
+
+// Keep the screen on while connected, the way you'd expect a remote to behave
+let wake = null;
+async function keepAwake() { try { if (navigator.wakeLock && !wake) { wake = await navigator.wakeLock.request("screen"); wake.addEventListener("release", () => { wake = null; }); } } catch (e) {} }
+function releaseWake() { try { wake && wake.release(); } catch (e) {} wake = null; }
+// Coming back to the page: keep the screen awake again, and if the phone dropped the Crafty while asleep, get it back.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState !== "visible") return;
+  if (S.connected) keepAwake();
+  else if (S.device && S.everConnected && !S.userDisc && !S.connecting && !S.reconnecting) startReconnect();
+  render();
+});
+// ---- Buttons and controls ----
+const on = (id, ev, fn) => $(id).addEventListener(ev, fn);
+
+// Hold − or + to keep stepping: one step straight away, then faster the longer you hold
+function holdRepeat(id, step) {
+  let t = null, n = 0;
+  const stop = () => { clearTimeout(t); t = null; };
+  const tick = () => { if ($(id).disabled) return stop(); step(); n++; t = setTimeout(tick, n < 4 ? 260 : n < 12 ? 120 : 60); };
+  on(id, "pointerdown", e => { if ($(id).disabled) return; e.preventDefault(); stop(); n = 0; buzz(5); tick(); });
+  for (const ev of ["pointerup", "pointerleave", "pointercancel", "blur"]) on(id, ev, stop);
+  // Keyboard and screen readers press with click and no pointer events
+  on(id, "click", e => { if (e.detail === 0) step(); });
+  on(id, "contextmenu", e => e.preventDefault());
+}
+
+function openSettings() {
+  if (!$("settings").hidden) return;
+  $("settings").hidden = false;
+  try { history.pushState({ crafty: "settings" }, ""); } catch (e) {}
+  render();
+}
+// The phone's Back button closes Settings instead of leaving the page
+function closeSettings() {
+  if ($("settings").hidden) return;
+  $("settings").hidden = true;
+  try { if (history.state && history.state.crafty === "settings") history.back(); } catch (e) {}
+  render();
+}
+window.addEventListener("popstate", () => { if (!$("settings").hidden) { $("settings").hidden = true; render(); } });
+
+function setUnit(u) {
+  if (u !== "C" && u !== "F") return;
+  S.unit = u; store.set(KEY.unit, u); render();
+}
+
+function wire() {
+  on("connectBtn", "click", () => connect());
+  on("settingsBtn", "click", openSettings);
+  on("settingsClose", "click", closeSettings);
+  on("toastClose", "click", hideToast);
+  on("heaterBtn", "click", toggleHeater);
+  holdRepeat("minusBtn", () => nudge(-1));
+  holdRepeat("plusBtn", () => nudge(1));
+  holdRepeat("boostMinus", () => nudgeBoost(-1));
+  holdRepeat("boostPlus", () => nudgeBoost(1));
+  on("targetSlider", "pointerdown", () => { dragging = true; });
+  for (const ev of ["pointerup", "pointercancel"]) on("targetSlider", ev, () => { dragging = false; });
+  on("targetSlider", "input", e => setTarget(fromU(+e.target.value), 400));
+  on("targetSlider", "change", e => { dragging = false; setTarget(fromU(+e.target.value), 150); });
+  [0, 1, 2].forEach(i => on("preset" + i, "click", () => { buzz(8); setTarget(fromU(PRESETS[S.unit][i]), 0); }));
+  on("unitF", "click", () => setUnit("F"));
+  on("unitC", "click", () => setUnit("C"));
+  on("ledSlider", "input", e => setLed(e.target.value));
+  on("vibSwitch", "change", e => setVibration(e.target.checked));
+  on("chargeSwitch", "change", e => setChargeLight(e.target.checked));
+  on("findBtn", "click", findDevice);
+  on("disconnectBtn", "click", () => { disconnect(); closeSettings(); });
+  on("forgetBtn", "click", forgetDevice);
+}
+// ---- Start ----
+// Must stay last: everything above is declared by now.
+wire();
+$("verTag").textContent = BUILD;
+$("aboutVer").textContent = VERSION;
+booted = true;
+draw();
+</script>
+</body>
+</html>

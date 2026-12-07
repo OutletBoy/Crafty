@@ -1,0 +1,127 @@
+<header class="top">
+  <div class="brand">Crafty Remote <span id="verTag" class="ver">r20</span></div>
+  <div class="top-right">
+    <span id="batt" class="batt" hidden>
+      <span class="batt-icon" aria-hidden="true"><span id="battFill" class="batt-fill"></span></span>
+      <span id="battText">--</span>
+    </span>
+    <button id="settingsBtn" class="icon-btn" aria-label="Settings">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M19.4 13a7.6 7.6 0 0 0 0-2l2-1.6-2-3.4-2.4 1a7.4 7.4 0 0 0-1.7-1L15 3.5h-4L10.7 6a7.4 7.4 0 0 0-1.7 1l-2.4-1-2 3.4 2 1.6a7.6 7.6 0 0 0 0 2l-2 1.6 2 3.4 2.4-1c.5.4 1.1.7 1.7 1l.3 2.5h4l.3-2.5c.6-.3 1.2-.6 1.7-1l2.4 1 2-3.4zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    </button>
+  </div>
+</header>
+
+<main class="main">
+  <section id="connectCard" class="card connect">
+    <p id="connText" class="conn-text">Not connected</p>
+    <button id="connectBtn" class="btn primary big">Connect</button>
+    <p id="connHelp" class="help">Turn your Crafty on, keep it close, then tap Connect.</p>
+  </section>
+
+  <section id="control" class="control">
+    <div class="ring-wrap">
+      <svg class="ring" viewBox="0 0 200 200" aria-hidden="true">
+        <circle class="ring-bg" cx="100" cy="100" r="86" pathLength="100"></circle>
+        <circle id="ringArc" class="ring-arc" cx="100" cy="100" r="86" pathLength="100" stroke-dashoffset="100"></circle>
+        <g id="ringMark" class="ring-mark-g"><circle class="ring-mark" cx="186" cy="100" r="7"></circle></g>
+      </svg>
+      <div class="ring-center" aria-live="polite">
+        <div class="small-label">Now</div>
+        <div id="nowTemp" class="now">--</div>
+        <div id="stateText" class="state">Not connected</div>
+      </div>
+    </div>
+
+    <div class="target-row">
+      <button id="minusBtn" class="step" aria-label="Lower the target">&minus;</button>
+      <div class="target">
+        <div class="small-label">Target</div>
+        <div id="targetTemp" class="target-num">--</div>
+      </div>
+      <button id="plusBtn" class="step" aria-label="Raise the target">+</button>
+    </div>
+    <input id="targetSlider" class="slider" type="range" min="104" max="410" step="1" value="365" aria-label="Target temperature">
+    <div class="presets">
+      <button id="preset0" class="chip">--</button>
+      <button id="preset1" class="chip">--</button>
+      <button id="preset2" class="chip">--</button>
+    </div>
+
+    <button id="heaterBtn" class="btn big heater">Start heating</button>
+    <p id="heaterNote" class="help center" hidden></p>
+
+    <div class="card boost-card">
+      <div class="row">
+        <div class="row-text">
+          <div class="row-title">Boost</div>
+          <div id="boostSub" class="row-sub">How much Boost adds. You start Boost and Superboost on the Crafty.</div>
+        </div>
+        <div class="stepper">
+          <button id="boostMinus" class="step sm" aria-label="Less boost">&minus;</button>
+          <span id="boostVal" class="step-val">--</span>
+          <button id="boostPlus" class="step sm" aria-label="More boost">+</button>
+        </div>
+      </div>
+    </div>
+    <p id="autoOffLine" class="help center" hidden></p>
+  </section>
+</main>
+
+<section id="settings" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <header class="sheet-top">
+    <button id="settingsClose" class="icon-btn" aria-label="Close settings">
+      <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path fill="currentColor" d="M15.4 5.4 14 4l-8 8 8 8 1.4-1.4L8.8 12z"/></svg>
+    </button>
+    <h2 id="settingsTitle">Settings</h2>
+  </header>
+  <div class="sheet-body">
+    <h3>This page</h3>
+    <div class="row">
+      <div class="row-text"><div class="row-title">Units</div></div>
+      <div class="seg" role="group" aria-label="Units">
+        <button id="unitF" class="seg-btn">°F</button>
+        <button id="unitC" class="seg-btn">°C</button>
+      </div>
+    </div>
+
+    <h3>Your Crafty</h3>
+    <p id="setOffline" class="help">Connect to see and change your Crafty's settings.</p>
+    <div id="ledRow" class="row col">
+      <div class="row-line"><div class="row-title">Light brightness</div><span id="ledVal" class="row-val">--</span></div>
+      <input id="ledSlider" class="slider" type="range" min="0" max="100" step="10" value="50" aria-label="Light brightness">
+    </div>
+    <label id="vibRow" class="row switch-row">
+      <div class="row-text"><div class="row-title">Vibration</div><div class="row-sub">Buzzes when it's ready</div></div>
+      <input id="vibSwitch" type="checkbox" class="switch">
+    </label>
+    <label id="chargeRow" class="row switch-row">
+      <div class="row-text"><div class="row-title">Charging light</div><div class="row-sub">Shows the light while it charges</div></div>
+      <input id="chargeSwitch" type="checkbox" class="switch">
+    </label>
+    <div id="autoOffRow" class="row">
+      <div class="row-text"><div class="row-title">Auto shut-off</div><div class="row-sub">Turns itself off after this long unused</div></div>
+      <span id="autoOffVal" class="row-val">--</span>
+    </div>
+    <button id="findBtn" class="btn wide">Find my Crafty</button>
+
+    <h3>Device</h3>
+    <div class="info">
+      <div class="info-row"><span>Model</span><span id="infoModel">--</span></div>
+      <div class="info-row"><span>Firmware</span><span id="infoFw">--</span></div>
+      <div class="info-row"><span>Bluetooth firmware</span><span id="infoBle">--</span></div>
+      <div class="info-row"><span>Serial</span><span id="infoSerial">--</span></div>
+      <div class="info-row"><span>Heater use</span><span id="infoUse">--</span></div>
+      <div class="info-row"><span>Battery</span><span id="infoBatt">--</span></div>
+    </div>
+    <button id="disconnectBtn" class="btn wide">Disconnect</button>
+    <button id="forgetBtn" class="btn wide ghost">Use a different Crafty</button>
+
+    <h3>About</h3>
+    <p class="help">Crafty Remote <span id="aboutVer">r20</span>. Not made by Storz &amp; Bickel. Everything stays on this phone; the page sends nothing anywhere.</p>
+  </div>
+</section>
+
+<div id="toast" class="toast" role="status" hidden>
+  <span id="toastText"></span>
+  <button id="toastClose" class="toast-btn">OK</button>
+</div>
