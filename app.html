@@ -42,8 +42,8 @@
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
-html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); }
-body { font: 500 16px/1.35 "National Park", system-ui, sans-serif; font-feature-settings: "tnum"; overscroll-behavior: none; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); overscroll-behavior: none; } /* it has to be on html: Chrome stopped taking it from body, and then a pull down reloads the page and drops the Crafty */
+body { font: 500 16px/1.35 "National Park", system-ui, sans-serif; font-feature-settings: "tnum"; }
 h1, h2, h3, p { margin: 0; }
 button, input { font: inherit; color: inherit; font-feature-settings: inherit; }
 .app, .glance { user-select: none; -webkit-user-select: none; } /* a thumb on the dial must never start selecting text */
@@ -85,7 +85,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 .gap.below { flex-grow: 1.3; display: flex; align-items: center; overflow: hidden; }
 .ribbon { display: none; width: 100%; height: 72px; }
 .stage { position: relative; flex: none; align-self: center; width: var(--d); height: calc(var(--d) * .8333); min-width: 216px; min-height: 180px; }
-.dial { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.dial { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; touch-action: none; } /* must be on the svg itself: Chrome skips touch-action on the shapes inside, because they are inline */
 .bezel { fill: none; stroke-width: 13; stroke-linecap: round; }
 .bezel-edge { fill: none; stroke: var(--edge); stroke-width: 1; opacity: .7; }
 .metal-hi { stop-color: var(--metal-hi); } .metal-mid { stop-color: var(--metal-mid); } .metal-lo { stop-color: var(--metal-lo); }
@@ -100,7 +100,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 .knob.off { opacity: 0; }
 .knob-body { fill: var(--aim); stroke: var(--bg); stroke-width: 3; }
 .knob-grip { fill: none; stroke: var(--on); stroke-width: 1.8; stroke-linecap: round; opacity: .75; }
-.grab { fill: none; stroke: transparent; stroke-width: 76; pointer-events: stroke; touch-action: none; cursor: grab; }
+.grab { display: block; fill: none; stroke: transparent; stroke-width: 76; pointer-events: stroke; touch-action: none; cursor: grab; }
 .vapor, .hub-print { position: absolute; left: 19.5%; top: 22.7%; width: 61%; height: 73.2%; border-radius: 50%; pointer-events: none; } /* round, on the dial's center */
 .vapor { opacity: var(--vapor); }
 .hub-print { left: 18%; top: 20.9%; width: 64%; height: 76.8%; }
@@ -123,6 +123,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 .zone { font-size: 14px; font-weight: 650; color: var(--aim); }
 .target-num { font-size: 40px; line-height: 1; font-weight: 650; }
 .step { flex: none; width: 68px; height: 56px; border-radius: 22px; border: 1.5px solid var(--line); background: var(--panel); font-size: 32px; line-height: 1; font-weight: 500; }
+.set-row .step { touch-action: none; } /* held down to keep stepping: a thumb that slides a little must not end it */
 .step:active:not(:disabled) { background: var(--raise); }
 .step.sm { width: var(--tap); height: var(--tap); border-radius: 16px; font-size: 25px; }
 
@@ -327,7 +328,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 <div id="app" class="app">
 <header class="top">
   <svg class="mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M7.5 24.5A12 12 0 1 1 24.5 24.5" class="mark-ring"/><path d="M16 21.5c-3-2.2-1.2-4.6.2-6.2 1.2-1.4 1.3-2.7.4-4.3 3.3 1.3 4.7 4 3.6 6.7-.6 1.6-2.1 2.3-1.7 3.8" class="mark-wisp"/></svg>
-  <div id="brand" class="brand"><span id="brandText">Crafty Remote</span> <span id="verTag" class="ver">r23</span></div>
+  <div id="brand" class="brand"><span id="brandText">Crafty Remote</span> <span id="verTag" class="ver">r24</span></div>
   <button id="demoExit" class="demo-tag" hidden><span>Leave demo</span></button>
   <button id="batt" class="batt" hidden aria-label="Battery details">
     <span class="batt-icon" aria-hidden="true"><span id="battFill" class="batt-fill"></span></span>
@@ -694,7 +695,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
     </div>
 
     <h3>About</h3>
-    <p class="help">Crafty Remote <span id="aboutVer">r23</span>. Not made by Storz &amp; Bickel. Everything stays on this phone; the app sends nothing anywhere. Typeface: National Park, SIL Open Font License.</p>
+    <p class="help">Crafty Remote <span id="aboutVer">r24</span>. Not made by Storz &amp; Bickel. Everything stays on this phone; the app sends nothing anywhere. Typeface: National Park, SIL Open Font License.</p>
   </div>
 </section>
 
@@ -705,7 +706,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 <script>
 "use strict";
 // Bump on every build. The build number (the last word) is shown at the top of the page and in Settings.
-const VERSION = "2026-12-22 r23";
+const VERSION = "2026-12-22 r24";
 const BUILD = VERSION.split(" ").pop();
 // ---- The Crafty's Bluetooth map ----
 // Checked Dec 7, 2026 against two open-source projects that talk to the Crafty: reactive-volcano-app
@@ -1005,6 +1006,7 @@ function dialPoint(e) {
 }
 const canTurn = () => S.connected && !S.connecting && has("target") && S.target != null;
 function turnStart(e) {
+  if (TURN.id != null && e.isPrimary) turnEnd({ pointerId: TURN.id }); // the first finger down again: the end of the last turn got lost
   if (TURN.id != null || !canTurn()) return;
   const p = dialPoint(e);
   if (p.r < DIAL.grab[0]) return; // the middle belongs to the big view
@@ -1024,6 +1026,10 @@ function turnMove(e) {
   const before = Math.round(toU(S.target)), c = snapC(dialTemp(TURN.pos)), after = Math.round(toU(c));
   if (after !== before) { detent(c); setTarget(c, 400); } else render();
 }
+// Chrome reads a finger that slides over a page as a scroll, takes it away (pointercancel) and, on a pull down, reloads
+// the page. touch-action in styles.css is what stops that. This is the second lock on the same door: a move that turns
+// the dial is never the browser's to use.
+function turnHold(e) { if (TURN.id != null && e.cancelable) e.preventDefault(); }
 function turnEnd(e) {
   if (e.pointerId !== TURN.id) return;
   TURN.id = null; dragging = false;
@@ -3308,14 +3314,22 @@ function drawApp() {
 // ---- Buttons and controls ----
 const on = (id, ev, fn) => $(id).addEventListener(ev, fn);
 
-// Hold − or + to keep stepping: one step straight away, then faster the longer you hold
+// Hold − or + to keep stepping: one step straight away, then faster the longer you hold. In a page that scrolls, a
+// finger on a button may just as well be starting a scroll. There it steps when you let go or have held for a moment,
+// and if the browser takes the finger for a scroll nothing changes.
 function holdRepeat(target, step) {
   const el = typeof target === "string" ? $(target) : target;
-  let t = null, n = 0;
-  const stop = () => { clearTimeout(t); t = null; };
+  let t = null, n = 0, unsure = false;
+  const stop = () => { clearTimeout(t); t = null; unsure = false; };
   const tick = () => { if (el.disabled) return stop(); step(); n++; t = setTimeout(tick, n < 4 ? 260 : n < 12 ? 120 : 60); };
-  el.addEventListener("pointerdown", e => { if (el.disabled) return; e.preventDefault(); stop(); n = 0; tick(); });
-  for (const ev of ["pointerup", "pointerleave", "pointercancel", "blur"]) el.addEventListener(ev, stop);
+  el.addEventListener("pointerdown", e => {
+    if (el.disabled) return;
+    e.preventDefault(); stop(); n = 0;
+    if (/touch|pen/.test(e.pointerType) && el.closest(".sheet")) { unsure = true; t = setTimeout(() => { unsure = false; tick(); }, 350); }
+    else tick();
+  });
+  el.addEventListener("pointerup", () => { const press = unsure && !el.disabled; stop(); if (press) step(); });
+  for (const ev of ["pointerleave", "pointercancel", "blur"]) el.addEventListener(ev, stop);
   // Keyboard and screen readers press with click and no pointer events
   el.addEventListener("click", e => { if (e.detail === 0) step(); });
   el.addEventListener("contextmenu", e => e.preventDefault());
@@ -3429,7 +3443,10 @@ function wire() {
   holdRepeat("plusBtn", () => nudge(1));
   on("dialGrab", "pointerdown", turnStart);
   on("dialGrab", "pointermove", turnMove);
-  for (const ev of ["pointerup", "pointercancel"]) on("dialGrab", ev, turnEnd);
+  for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) on("dialGrab", ev, turnEnd);
+  $("dial").addEventListener("touchmove", turnHold, { passive: false });
+  // A finger that slides from the middle (the big view's button) isn't on the ring: say where the ring is
+  on("glanceBtn", "pointercancel", () => { if (canTurn()) toast("To change the temperature, turn the ring around the numbers.", 3500); });
   on("targetSlider", "input", e => setTarget(fromU(+e.target.value), 400)); // for keyboards and screen readers; the dial is for thumbs
   on("targetSlider", "change", e => setTarget(fromU(+e.target.value), 150));
   // The Crafty's settings

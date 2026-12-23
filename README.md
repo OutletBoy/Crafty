@@ -2,7 +2,9 @@
 
 A phone controller page for the Storz & Bickel Crafty+, using Web Bluetooth. Open it in Chrome on Android: https://outletboy.github.io/Crafty/
 
-`app.html` is always the newest build. It installs to the home screen (Chrome's ⋮ menu, Add to Home screen) and opens with no internet after the first visit. `sw.js`, `manifest.webmanifest` and the three `icon-*.png` files are what make that work; they are built from `src-r23/web/`.
+`app.html` is always the newest build. It installs to the home screen (Chrome's ⋮ menu, Add to Home screen) and opens with no internet after the first visit. `sw.js`, `manifest.webmanifest` and the three `icon-*.png` files are what make that work; they are built from `src-r24/web/`.
+
+r24 is r23 with one thing fixed: on an Android phone, turning the dial with a finger made Chrome reload the page. Its source is in `src-r24/`.
 
 r23 is an overhaul of the whole page. The main screen fits a phone without scrolling: a dial you can turn, your own ladder of temperature steps, the bowl gauge, Heat or Stop, and Keep going. Every temperature has its own color and its own note, in five looks and four sound styles made in the page. New: a session log with a chart per day and a printable heat print of each session, battery estimates (sessions left, time to full), setting the Crafty's shut-off time (1 to 5 minutes), a full-screen big view, optional pop-ups and lock-screen controls, a demo with a pretend Crafty, and backup to a file. It never changes the temperature by itself, and everything it saves stays on the phone. Its source is in `src-r23/`.
 
@@ -14,7 +16,7 @@ r20 is a clean restart with just the basics: connect, temperature, heater, Boost
 
 ## Font credit
 
-r23 uses [National Park](https://github.com/benhoepner/National-Park), licensed under the SIL Open Font License 1.1, cut down to the characters the page needs. The licence is in `src-r23/font/OFL.txt`.
+r23 and r24 use [National Park](https://github.com/benhoepner/National-Park), licensed under the SIL Open Font License 1.1, cut down to the characters the page needs. The licence is in `src-r24/font/OFL.txt`.
 
 ## Strain list credits
 
