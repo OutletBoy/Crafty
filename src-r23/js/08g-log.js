@@ -98,9 +98,13 @@ function dayName(ms) { const d = new Date(ms), t = now(); return dayKey(ms) === 
 function clockText(ms) { const d = new Date(ms); let h24 = false; try { h24 = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12 === false; } catch (e) {} const h = d.getHours(), m = String(d.getMinutes()).padStart(2, "0"); return h24 ? `${h}:${m}` : `${h % 12 || 12}:${m} ${h < 12 ? "AM" : "PM"}`; }
 
 // ---- The log page ----
+const rowTitle = s => `${clockText(s.at)}, ${minsText(s.on)}`;
+let logTop = null; // the newest row's title
 function drawLog() {
-  const all = logAll(), key = [all.length, all[0] && all[0].id, all[0] && Math.floor(all[0].on / 10), logShown, S.unit, S.look, dayKey(now())].join("|");
-  if (key === logKey) return;
+  // Rebuilt only when what's on it changes shape. A session still running ticks along in its own line, so the row under
+  // your finger is never swapped out mid-tap.
+  const all = logAll(), key = [all.length, all[0] && all[0].id, logShown, S.unit, S.look, dayKey(now())].join("|");
+  if (key === logKey) { if (LOG.cur && all[0] === LOG.cur && logTop) put(logTop, "text", rowTitle(all[0])); return; }
   logKey = key;
   put($("logEmpty"), "hidden", !!all.length); put($("logFull"), "hidden", !all.length);
   if (!all.length) { drawPrint($("emptyPrint"), samplePrint(), 120); return; }
@@ -121,7 +125,7 @@ function drawLog() {
     const b = make("button", { class: "log-item" }, null, list);
     drawPrint(svgEl("svg", { class: "print", viewBox: "0 0 200 200", "aria-hidden": "true" }, b), s, 44);
     const txt = make("div", { class: "row-text" }, null, b), temps = tempsText(s);
-    make("b", {}, `${clockText(s.at)}, ${minsText(s.on)}`, txt);
+    const title = make("b", {}, rowTitle(s), txt); if (s === all[0]) logTop = title;
     make("span", {}, [s.sample ? "Sample" : "", temps, s.bowls ? `${s.bowls} bowl${s.bowls === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · "), txt);
     svgEl("use", { href: "#i-next" }, svgEl("svg", { class: "ico" }, b));
     b.addEventListener("click", () => openSession(s.id));

@@ -46,6 +46,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); 
 body { font: 500 16px/1.35 "National Park", system-ui, sans-serif; font-feature-settings: "tnum"; overscroll-behavior: none; }
 h1, h2, h3, p { margin: 0; }
 button, input { font: inherit; color: inherit; font-feature-settings: inherit; }
+.app, .glance { user-select: none; -webkit-user-select: none; } /* a thumb on the dial must never start selecting text */
 button { touch-action: manipulation; user-select: none; -webkit-user-select: none; cursor: pointer; }
 button:disabled { opacity: .38; cursor: default; }
 button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -99,7 +100,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 .knob.off { opacity: 0; }
 .knob-body { fill: var(--aim); stroke: var(--bg); stroke-width: 3; }
 .knob-grip { fill: none; stroke: var(--on); stroke-width: 1.8; stroke-linecap: round; opacity: .75; }
-.grab { fill: none; stroke: transparent; stroke-width: 62; pointer-events: stroke; touch-action: none; cursor: grab; }
+.grab { fill: none; stroke: transparent; stroke-width: 76; pointer-events: stroke; touch-action: none; cursor: grab; }
 .vapor, .hub-print { position: absolute; left: 19.5%; top: 22.7%; width: 61%; height: 73.2%; border-radius: 50%; pointer-events: none; } /* round, on the dial's center */
 .vapor { opacity: var(--vapor); }
 .hub-print { left: 18%; top: 20.9%; width: 64%; height: 76.8%; }
@@ -161,7 +162,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 .heater { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--aim); border-color: var(--aim); color: var(--on); }
 .heater .stop-ico { display: none; }
 .heater.on { background: var(--panel); border-color: var(--line); color: var(--ink); }
-.heater.on .stop-ico { display: block; }
+.heater.on .stop-ico { display: block; } .heater.busy .stop-ico { display: none; }
 .dock.live .heater { width: 104px; flex: none; padding: 0; font-size: 17px; }
 .keep { position: relative; flex: 1; min-width: 0; min-height: 68px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-radius: 24px; border: 1.5px solid var(--aim); background: var(--panel); overflow: hidden; font-weight: 650; font-size: 19px; text-align: left; }
 .keep-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--aim); opacity: .26; transition: width 1s linear; }
@@ -198,12 +199,12 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 .glance-btn.last { background: var(--err); color: var(--on); }
 
 /* ---- Sheets ---- */
-.scrim { position: fixed; inset: 0; z-index: 4; background: var(--scrim); animation: fade .2s; }
+.scrim { position: fixed; inset: 0; z-index: 7; background: var(--scrim); animation: fade .2s; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
 @keyframes drop { from { transform: translateY(-16px); opacity: 0; } }
 .sheet { position: fixed; inset: 0; z-index: 5; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(28px + var(--safe-b)); animation: rise .22s cubic-bezier(.2, .8, .3, 1); }
-#stepsSheet { z-index: 6; } #sessionSheet { z-index: 6; }
+.sheet.half { z-index: 8; } #sessionSheet { z-index: 6; } /* the scrim sits under these two and over everything else, also when Steps opens from Settings */
 .sheet.half { top: auto; max-width: 480px; margin: 0 auto; max-height: 88%; border-radius: 28px 28px 0 0; background: var(--bg); border-top: 1.5px solid var(--line); }
 .sheet-top { position: sticky; top: 0; z-index: 1; max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 4px; padding: calc(6px + var(--safe-t)) 8px 6px; background: var(--bg); }
 .sheet.half .sheet-top { padding: 12px 8px 4px 20px; justify-content: space-between; }
@@ -351,7 +352,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
       <g id="dialTicks"></g>
       <g id="dialLabels"></g>
       <g id="dialKnob" class="knob off"><rect x="333" y="169" width="31" height="18" rx="9" class="knob-body"/><path d="M341.5 174v8M346.5 174v8M351.5 174v8" class="knob-grip"/></g>
-      <path id="dialGrab" class="grab" d="M68.9 289.1A157 157 0 1 1 291.1 289.1"/>
+      <path id="dialGrab" class="grab" d="M73.9 284.1A150 150 0 1 1 286.1 284.1"/>
     </svg>
     <canvas id="vapor" class="vapor" width="132" height="132" aria-hidden="true"></canvas>
     <svg id="hubPrint" class="hub-print" viewBox="0 0 200 200" aria-hidden="true" hidden></svg>
@@ -1307,8 +1308,8 @@ function draw() {
   put($("connectBtn"), "text", S.connecting ? "Connecting…" : S.seeking ? "Connect now" : S.reconnecting ? "Reconnect now" : S.everConnected ? "Reconnect" : "Connect");
   put($("connectBtn"), "disabled", S.connecting);
   put($("demoBtn"), "hidden", S.connecting || S.reconnecting);
-  const noBt = navigator.bluetooth ? "" : noBluetoothReason();
-  put($("connHelp"), "text", noBt || (S.seeking ? "Keep the Crafty on and close. Tap Connect now if it takes too long." : S.reconnecting ? "Keep the Crafty on and close. It reconnects by itself." : "Turn your Crafty on, keep it close, then tap Connect."));
+  const noBt = navigator.bluetooth || S.demo ? "" : noBluetoothReason();
+  put($("connHelp"), "text", noBt || (S.demo ? "Waking up the pretend Crafty." : S.seeking ? "Keep the Crafty on and close. Tap Connect now if it takes too long." : S.reconnecting ? "Keep the Crafty on and close. It reconnects by itself." : "Turn your Crafty on, keep it close, then tap Connect."));
   put($("connHelp"), "class", noBt ? "help err" : "help");
   put($("mainArea"), "class", "main" + (S.connected ? "" : " off"));
   put($("demoExit"), "hidden", !S.demo); put($("app"), "class", "app" + (S.demo ? " demo" : ""));
@@ -1369,7 +1370,7 @@ function draw() {
   put($("dock"), "class", "dock" + (heating && keep ? " live" : ""));
   put($("heaterBtn"), "hidden", live && !canH);
   put($("heaterText"), "text", S.heaterBusy ? (S.heaterBusy === "on" ? "Starting…" : keep ? "…" : "Stopping…") : heating ? keep ? "Stop" : "Stop heating" : canT ? `Heat to ${fmt(S.target)}°` : "Start heating");
-  put($("heaterBtn"), "class", "btn big heater" + (heating ? " on" : ""));
+  put($("heaterBtn"), "class", "btn big heater" + (heating ? " on" : "") + (S.heaterBusy ? " busy" : ""));
   put($("heaterBtn"), "@aria-label", heating ? "Stop heating" : "Start heating");
   put($("heaterBtn"), "disabled", !canH || !!S.heaterBusy);
   put($("heaterNote"), "hidden", !live || canH);
@@ -2469,9 +2470,13 @@ function dayName(ms) { const d = new Date(ms), t = now(); return dayKey(ms) === 
 function clockText(ms) { const d = new Date(ms); let h24 = false; try { h24 = new Intl.DateTimeFormat(undefined, { hour: "numeric" }).resolvedOptions().hour12 === false; } catch (e) {} const h = d.getHours(), m = String(d.getMinutes()).padStart(2, "0"); return h24 ? `${h}:${m}` : `${h % 12 || 12}:${m} ${h < 12 ? "AM" : "PM"}`; }
 
 // ---- The log page ----
+const rowTitle = s => `${clockText(s.at)}, ${minsText(s.on)}`;
+let logTop = null; // the newest row's title
 function drawLog() {
-  const all = logAll(), key = [all.length, all[0] && all[0].id, all[0] && Math.floor(all[0].on / 10), logShown, S.unit, S.look, dayKey(now())].join("|");
-  if (key === logKey) return;
+  // Rebuilt only when what's on it changes shape. A session still running ticks along in its own line, so the row under
+  // your finger is never swapped out mid-tap.
+  const all = logAll(), key = [all.length, all[0] && all[0].id, logShown, S.unit, S.look, dayKey(now())].join("|");
+  if (key === logKey) { if (LOG.cur && all[0] === LOG.cur && logTop) put(logTop, "text", rowTitle(all[0])); return; }
   logKey = key;
   put($("logEmpty"), "hidden", !!all.length); put($("logFull"), "hidden", !all.length);
   if (!all.length) { drawPrint($("emptyPrint"), samplePrint(), 120); return; }
@@ -2492,7 +2497,7 @@ function drawLog() {
     const b = make("button", { class: "log-item" }, null, list);
     drawPrint(svgEl("svg", { class: "print", viewBox: "0 0 200 200", "aria-hidden": "true" }, b), s, 44);
     const txt = make("div", { class: "row-text" }, null, b), temps = tempsText(s);
-    make("b", {}, `${clockText(s.at)}, ${minsText(s.on)}`, txt);
+    const title = make("b", {}, rowTitle(s), txt); if (s === all[0]) logTop = title;
     make("span", {}, [s.sample ? "Sample" : "", temps, s.bowls ? `${s.bowls} bowl${s.bowls === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · "), txt);
     svgEl("use", { href: "#i-next" }, svgEl("svg", { class: "ico" }, b));
     b.addEventListener("click", () => openSession(s.id));
@@ -3330,6 +3335,7 @@ function sheetsChanged() {
 }
 function openSheet(id) {
   if (!$(id).hidden) return;
+  if (!$("toast").hidden && !toastAct && !/ err/.test($("toast").className)) hideToast(); // a passing message would sit on top of the new page
   if (!openSheets.length) sheetFrom = document.activeElement;
   $(id).hidden = false; $(id).scrollTop = 0; openSheets.push(id);
   try { history.pushState({ crafty: id }, ""); } catch (e) {}

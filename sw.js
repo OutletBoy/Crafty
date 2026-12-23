@@ -13,7 +13,7 @@
 // website can hand out a new sw.js a few minutes before the new app.html; without the check, the old page would be
 // saved under the new name and stick. With it, the install is simply tried again the next time the app opens.
 "use strict";
-const BUILD = "r23", HASH = "c4627a9e838259310b3c067908d5d1de59753c228e6aa3bb594ea02537cc8677";
+const BUILD = "r23", HASH = "00233f4e4b0e179918feb39dda2819710fbe309df456491d55b9a1280b821fa7";
 const CACHE = "crafty-" + BUILD + "-" + HASH.slice(0, 12);
 const PAGE = "app.html";
 const SHELL = [PAGE, "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];

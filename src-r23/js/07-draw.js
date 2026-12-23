@@ -61,8 +61,8 @@ function draw() {
   put($("connectBtn"), "text", S.connecting ? "Connecting…" : S.seeking ? "Connect now" : S.reconnecting ? "Reconnect now" : S.everConnected ? "Reconnect" : "Connect");
   put($("connectBtn"), "disabled", S.connecting);
   put($("demoBtn"), "hidden", S.connecting || S.reconnecting);
-  const noBt = navigator.bluetooth ? "" : noBluetoothReason();
-  put($("connHelp"), "text", noBt || (S.seeking ? "Keep the Crafty on and close. Tap Connect now if it takes too long." : S.reconnecting ? "Keep the Crafty on and close. It reconnects by itself." : "Turn your Crafty on, keep it close, then tap Connect."));
+  const noBt = navigator.bluetooth || S.demo ? "" : noBluetoothReason();
+  put($("connHelp"), "text", noBt || (S.demo ? "Waking up the pretend Crafty." : S.seeking ? "Keep the Crafty on and close. Tap Connect now if it takes too long." : S.reconnecting ? "Keep the Crafty on and close. It reconnects by itself." : "Turn your Crafty on, keep it close, then tap Connect."));
   put($("connHelp"), "class", noBt ? "help err" : "help");
   put($("mainArea"), "class", "main" + (S.connected ? "" : " off"));
   put($("demoExit"), "hidden", !S.demo); put($("app"), "class", "app" + (S.demo ? " demo" : ""));
@@ -123,7 +123,7 @@ function draw() {
   put($("dock"), "class", "dock" + (heating && keep ? " live" : ""));
   put($("heaterBtn"), "hidden", live && !canH);
   put($("heaterText"), "text", S.heaterBusy ? (S.heaterBusy === "on" ? "Starting…" : keep ? "…" : "Stopping…") : heating ? keep ? "Stop" : "Stop heating" : canT ? `Heat to ${fmt(S.target)}°` : "Start heating");
-  put($("heaterBtn"), "class", "btn big heater" + (heating ? " on" : ""));
+  put($("heaterBtn"), "class", "btn big heater" + (heating ? " on" : "") + (S.heaterBusy ? " busy" : ""));
   put($("heaterBtn"), "@aria-label", heating ? "Stop heating" : "Start heating");
   put($("heaterBtn"), "disabled", !canH || !!S.heaterBusy);
   put($("heaterNote"), "hidden", !live || canH);

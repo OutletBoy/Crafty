@@ -35,6 +35,7 @@ html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); 
 body { font: 500 16px/1.35 "National Park", system-ui, sans-serif; font-feature-settings: "tnum"; overscroll-behavior: none; }
 h1, h2, h3, p { margin: 0; }
 button, input { font: inherit; color: inherit; font-feature-settings: inherit; }
+.app, .glance { user-select: none; -webkit-user-select: none; } /* a thumb on the dial must never start selecting text */
 button { touch-action: manipulation; user-select: none; -webkit-user-select: none; cursor: pointer; }
 button:disabled { opacity: .38; cursor: default; }
 button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2px solid var(--ink); outline-offset: 2px; }
@@ -88,7 +89,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 .knob.off { opacity: 0; }
 .knob-body { fill: var(--aim); stroke: var(--bg); stroke-width: 3; }
 .knob-grip { fill: none; stroke: var(--on); stroke-width: 1.8; stroke-linecap: round; opacity: .75; }
-.grab { fill: none; stroke: transparent; stroke-width: 62; pointer-events: stroke; touch-action: none; cursor: grab; }
+.grab { fill: none; stroke: transparent; stroke-width: 76; pointer-events: stroke; touch-action: none; cursor: grab; }
 .vapor, .hub-print { position: absolute; left: 19.5%; top: 22.7%; width: 61%; height: 73.2%; border-radius: 50%; pointer-events: none; } /* round, on the dial's center */
 .vapor { opacity: var(--vapor); }
 .hub-print { left: 18%; top: 20.9%; width: 64%; height: 76.8%; }
@@ -150,7 +151,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 .heater { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--aim); border-color: var(--aim); color: var(--on); }
 .heater .stop-ico { display: none; }
 .heater.on { background: var(--panel); border-color: var(--line); color: var(--ink); }
-.heater.on .stop-ico { display: block; }
+.heater.on .stop-ico { display: block; } .heater.busy .stop-ico { display: none; }
 .dock.live .heater { width: 104px; flex: none; padding: 0; font-size: 17px; }
 .keep { position: relative; flex: 1; min-width: 0; min-height: 68px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-radius: 24px; border: 1.5px solid var(--aim); background: var(--panel); overflow: hidden; font-weight: 650; font-size: 19px; text-align: left; }
 .keep-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--aim); opacity: .26; transition: width 1s linear; }
@@ -187,12 +188,12 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 .glance-btn.last { background: var(--err); color: var(--on); }
 
 /* ---- Sheets ---- */
-.scrim { position: fixed; inset: 0; z-index: 4; background: var(--scrim); animation: fade .2s; }
+.scrim { position: fixed; inset: 0; z-index: 7; background: var(--scrim); animation: fade .2s; }
 @keyframes fade { from { opacity: 0; } }
 @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
 @keyframes drop { from { transform: translateY(-16px); opacity: 0; } }
 .sheet { position: fixed; inset: 0; z-index: 5; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(28px + var(--safe-b)); animation: rise .22s cubic-bezier(.2, .8, .3, 1); }
-#stepsSheet { z-index: 6; } #sessionSheet { z-index: 6; }
+.sheet.half { z-index: 8; } #sessionSheet { z-index: 6; } /* the scrim sits under these two and over everything else, also when Steps opens from Settings */
 .sheet.half { top: auto; max-width: 480px; margin: 0 auto; max-height: 88%; border-radius: 28px 28px 0 0; background: var(--bg); border-top: 1.5px solid var(--line); }
 .sheet-top { position: sticky; top: 0; z-index: 1; max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 4px; padding: calc(6px + var(--safe-t)) 8px 6px; background: var(--bg); }
 .sheet.half .sheet-top { padding: 12px 8px 4px 20px; justify-content: space-between; }

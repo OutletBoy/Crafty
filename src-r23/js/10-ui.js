@@ -28,6 +28,7 @@ function sheetsChanged() {
 }
 function openSheet(id) {
   if (!$(id).hidden) return;
+  if (!$("toast").hidden && !toastAct && !/ err/.test($("toast").className)) hideToast(); // a passing message would sit on top of the new page
   if (!openSheets.length) sheetFrom = document.activeElement;
   $(id).hidden = false; $(id).scrollTop = 0; openSheets.push(id);
   try { history.pushState({ crafty: id }, ""); } catch (e) {}
