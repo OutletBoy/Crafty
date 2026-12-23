@@ -1,0 +1,95 @@
+# Crafty Remote source (r23)
+
+r23 is a full overhaul of r22: a new layout and look, a sound set, and a batch of new features. The parts that talk to the Crafty (`01-protocol.js`, `04-gatt.js`, `08-actions.js`, `08a-keep.js`, `09-connection.js`) and the bowl gauge's math (`08c-bowl-model.js`) carry over from r22. `src-r22/`, `src-r21/`, `src-r20/` and the older `src/` (r10 to r19) are kept as they were and are not used here.
+
+Rules the page keeps:
+
+- It never changes the temperature by itself. Every temperature change comes from a tap or a turn of the dial.
+- It never turns the heater on without a tap on Heat, on screen.
+- Everything it saves stays on the phone. The page loads nothing and sends nothing.
+- What is measured and what is an estimate are labeled as such on screen.
+
+The page is one file (`crafty-rN.html`), so it opens anywhere: the website, a downloaded copy or the phone's Files app. On the website it also has a few companions (in `web/`) that make it an app. It is built from the parts in this folder. Edit the parts and rebuild. Never edit a built page or the upload folder by hand.
+
+Only Node is needed. There are no packages to install.
+
+## Build
+
+    node src-r23/build.js          # writes crafty-rN.html and upload-rN/ next to this folder
+    node src-r23/build.js --check  # changes nothing; fails if either doesn't match the parts
+
+`N` comes from `VERSION` in `js/00-version.js`. The build refuses to replace a page that is already listed on the site unless you pass `--force`.
+
+`upload-rN/` is exactly the set of files that go in the top folder of the website for this build:
+
+- `app.html`: the newest build under a fixed name. This is the address the installed app opens.
+- `crafty-rN.html`: the same bytes, kept under its build number like every earlier build.
+- `sw.js`, `manifest.webmanifest`, `icon-192.png`, `icon-512.png`, `icon-maskable-512.png`: the app companions, from `web/`.
+- `index.html`, `README.md`: the build list and the site's README, from `web/`.
+- any earlier `crafty-rN.html` the build list links to that isn't on the website yet (it is missing from `site/`, the copy of what is live).
+
+This folder (`src-r23/`) goes up next to them. Tests do not.
+
+## The design
+
+One idea runs through it: heat colors. Hot titanium takes on colors in a fixed order as it heats, so here every temperature has its own color and its own note, and both are the same wherever that temperature appears. `js/05a-color.js` holds the color ramps, one per look; `js/06a-sound.js` maps temperature to a note. `styles.css` holds everything else about a look (backgrounds, text) under `[data-look]`.
+
+The main screen never scrolls on a phone. `--d` in `styles.css` is the size of the dial, worked out from the screen's height and width, and everything around it has a fixed place. If you add something to the main screen, something else has to move to a sheet.
+
+Contrast: `--on` in each look is the text color used on top of a heat color. The tests check it against every whole degree of every ramp.
+
+## What each part does
+
+`page.html` is the outline. A line that reads exactly `@include <file>` is replaced by that file. `@include js/*.js` takes every `.js` file in `js/`, in name order. `@@FONT@@` in the styles is replaced by `font/national-park-subset.woff2` as text.
+
+- `styles.css`: all the look. Phone first, large tap targets, a sideways layout, safe-area insets, reduced motion.
+- `body.html`: all the markup: the main screen, the big view, and the sheets (Steps, Bowl, Log, one session, Settings).
+- `font/`: National Park, cut down to the characters used, with its licence.
+- `js/`: one script cut into parts. They share one scope and run in name order.
+  - `00-version.js`: `VERSION`. It must stay first.
+  - `01-protocol.js`: the Crafty's Bluetooth addresses, bits, limits and timings. Only labeled values are listed.
+  - `02-store.js`: saved choices, safe when storage is off or full. The keys r22 used are unchanged. During the demo everything is saved to a throwaway copy.
+  - `03-state.js`: the live state object `S`.
+  - `04-gatt.js`: one queue for all Bluetooth reads and writes, with timeouts, priority writes and an atomic read-modify-write.
+  - `05-units.js`: °C/°F and the Crafty's value formats.
+  - `05a-color.js`: the looks and the heat colors.
+  - `05b-dial.js`: the dial's shape, drawing and turning. Turning is relative: where you put your finger doesn't matter, only how far it goes round.
+  - `06-dom.js`: `$`, `put`, `render`, toasts and buzz. Watchers registered here run on every change, even when the screen isn't being drawn.
+  - `06a-sound.js`: the sounds, worked out sample by sample in the page (no sound files), and the buzz that goes with each.
+  - `07-draw.js`: `draw()`, the one place the main screen and Settings are updated.
+  - `08-actions.js`: temperature, heater, Boost, brightness, vibration, charging light and Find, each read back after it is written.
+  - `08a-keep.js`: Keep going. One tap restarts the Crafty's shut-off countdown once. Not yet confirmed on a real Crafty.
+  - `08b-alert.js`: what the app tells you unasked: ready, about to shut off, shut off, bowl looks done, charged.
+  - `08c-bowl-model.js`: the bowl gauge's math, and nothing else.
+  - `08d-bowl.js`: the bowl gauge's bookkeeping and its card and sheet. It only reads from the Crafty.
+  - `08e-shutoff.js`: the shut-off time setting. See below.
+  - `08f-steps.js`: your ladder of temperatures. A step changes the temperature only when tapped; the app points at the next one when the bowl looks done, and that is all it does.
+  - `08g-log.js`: the session log: one entry per time the heater was on, the day chart, one session's page, the ribbon under the bowl.
+  - `08h-battery.js`: battery estimates, worked out from the log and from watching it charge.
+  - `08i-glance.js`: the big view.
+  - `08j-print.js`: a session drawn as a heat print, and saving it as a picture.
+  - `08k-away.js`: pop-ups and lock-screen controls, both off until switched on. The lock-screen controls can never start the heater.
+  - `08l-demo.js`: a pretend Crafty that talks to the rest of the app exactly like a real one, for trying the app without the device.
+  - `08m-backup.js`: everything saved, to one file and back.
+  - `08n-vapor.js`: the drifting vapor behind the dial. It stops when the heater is off, the page is hidden or motion is reduced.
+  - `09-connection.js`: connect, notifications, polling, reconnect after a dropout, one tab in control at a time, and the screen wake lock.
+  - `09a-app.js`: the app side: the Install button, starting `sw.js`, and offering an update that is applied only on a tap.
+  - `10-ui.js`: button wiring, hold-to-repeat, and the sheets with the phone's Back button.
+  - `11-start.js`: start-up. It must stay last.
+
+## Setting the shut-off time
+
+The Crafty keeps its own shut-off time in seconds. Two open-source projects that talk to it write it like this: an unlock code (815) to one address, then straight away the new time to another. The page does exactly that and nothing more, only after a tap on Set, and then reads the time back and shows what the Crafty really says. It offers 1 to 5 minutes, which is the range Storz & Bickel's own app gives. It asks each time, and says it hasn't been tried on this Crafty until it has worked once. Not yet confirmed on a real Crafty.
+
+## The app companions (`web/`)
+
+- `manifest.webmanifest`: the name, colours and icons Chrome needs before it offers Install.
+- `sw.js`: keeps `app.html`, the manifest and the icons on the phone so the app opens with no internet. It answers for those five files only; the older builds and the build list are untouched. The build writes the build number and the page's SHA-256 into it. It saves `app.html` only if it matches that SHA-256, so a website that serves the new `sw.js` a little before the new page can't get an old page stuck. A new version waits until the page sends `skip-waiting` (the Update button). A tap on a pop-up alert brings the app back.
+- `icon-*.png`: drawn by `tools/make-icons.js` (`node src-r23/tools/make-icons.js`) from the Titanium look's own colors. No image editor or package needed.
+- `index.html`, `README.md`: the site's build list and README. Add a line to the list for each new build.
+
+For the next build: copy this folder to `src-rN/`, bump `VERSION`, and add the new build to `web/index.html` and `web/README.md`.
+
+## Tests
+
+Tests are kept off GitHub. Run `node tests-r23/run-all.js crafty-r23.html`. They use a fake Crafty and a fake page, not a real browser, so the real check is on a phone.
