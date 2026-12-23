@@ -17,27 +17,27 @@
 :root {
   --bg: #141517; --panel: #1e2023; --raise: #292c30; --line: #3a3d42; --ink: #f3f0e8; --dim: #a9a79f; --on: #17130c;
   --metal-hi: #6b6e73; --metal-mid: #34373b; --metal-lo: #202226; --edge: #55585d; --well-in: #0b0c0d; --well-out: #17191b;
-  --tick: #45484d; --label: #8f8f8a; --warn: #f7cf5a; --err: #ff6f61; --scrim: #000000b0; --vapor: .72;
+  --tick: #45484d; --label: #8f8f8a; --warn: #f7cf5a; --err: #ff6f61; --scrim: #000000b0; --vapor: .72; --herb: #7f9a5c;
   --hot: #6f7780; --aim: #f18f5e;
   --tap: 48px; --safe-t: env(safe-area-inset-top, 0px); --safe-b: env(safe-area-inset-bottom, 0px); --gut: 16px;
   color-scheme: dark;
 }
 :root[data-look="ember"] {
   --bg: #17110e; --panel: #231a16; --raise: #31251f; --line: #47372f; --ink: #f8eee4; --dim: #b8a598; --on: #1c0d05;
-  --metal-hi: #7d6250; --metal-mid: #3d2d25; --metal-lo: #251a15; --edge: #66503f; --well-in: #0d0806; --well-out: #1b130f; --tick: #503d33; --label: #9d8877;
+  --metal-hi: #7d6250; --metal-mid: #3d2d25; --metal-lo: #251a15; --edge: #66503f; --well-in: #0d0806; --well-out: #1b130f; --tick: #503d33; --label: #9d8877; --herb: #9b9350;
 }
 :root[data-look="aurora"] {
   --bg: #0b1716; --panel: #132322; --raise: #1c3230; --line: #2d4744; --ink: #ecf6f1; --dim: #9ab4ad; --on: #07140f;
-  --metal-hi: #55776f; --metal-mid: #24403b; --metal-lo: #132624; --edge: #3f635c; --well-in: #050d0c; --well-out: #0e1c1a; --tick: #34504c; --label: #7f9c95;
+  --metal-hi: #55776f; --metal-mid: #24403b; --metal-lo: #132624; --edge: #3f635c; --well-in: #050d0c; --well-out: #0e1c1a; --tick: #34504c; --label: #7f9c95; --herb: #5fae7a;
 }
 :root[data-look="daylight"] {
   --bg: #f1ede4; --panel: #fffdf8; --raise: #e6e0d3; --line: #cfc7b7; --ink: #1d1a15; --dim: #625c50; --on: #ffffff;
   --metal-hi: #ffffff; --metal-mid: #ddd6c8; --metal-lo: #bdb5a5; --edge: #aaa292; --well-in: #ffffff; --well-out: #f4efe5; --tick: #c4bcac; --label: #6d675b;
-  --warn: #8a5a00; --err: #b3261e; --scrim: #2b261d80; --vapor: .5; color-scheme: light;
+  --warn: #8a5a00; --err: #b3261e; --scrim: #2b261d80; --vapor: .5; --herb: #7d9a55; color-scheme: light;
 }
 :root[data-look="night"] {
   --bg: #000000; --panel: #100505; --raise: #1d0908; --line: #3a1411; --ink: #ff9c87; --dim: #cb5d47; --on: #120202;
-  --metal-hi: #3a1410; --metal-mid: #1c0907; --metal-lo: #0d0403; --edge: #35120e; --well-in: #000000; --well-out: #050101; --tick: #3b1510; --label: #bd5743; --warn: #ef7a4a; --err: #ff8a70; --vapor: .45;
+  --metal-hi: #3a1410; --metal-mid: #1c0907; --metal-lo: #0d0403; --edge: #35120e; --well-in: #000000; --well-out: #050101; --tick: #3b1510; --label: #bd5743; --warn: #ef7a4a; --err: #ff8a70; --vapor: .45; --herb: #7a261b;
 }
 
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -67,6 +67,8 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 .ver { position: absolute; left: 2px; top: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--dim); } /* in the empty corner beside the dial, always there, so a screenshot says which version it is */
 .icon-btn { flex: none; width: 44px; height: var(--tap); border: 0; background: transparent; border-radius: 14px; display: grid; place-items: center; color: var(--ink); }
 .icon-btn:active { background: var(--raise); }
+.icon-btn { position: relative; } .icon-btn.slim { width: 40px; color: var(--dim); }
+.dot { position: absolute; right: 7px; top: 9px; width: 9px; height: 9px; border-radius: 50%; background: var(--aim); border: 1.5px solid var(--bg); }
 .icon-btn.edge { width: var(--tap); border: 1.5px solid var(--line); background: transparent; color: var(--dim); }
 .batt { flex: none; display: flex; align-items: center; gap: 6px; min-height: var(--tap); padding: 0 6px; border: 0; background: transparent; font-size: 14.5px; }
 .batt-icon { position: relative; width: 25px; height: 13px; border: 1.6px solid var(--dim); border-radius: 4px; }
@@ -119,11 +121,16 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 @keyframes bezel-flash { 0% { stroke: var(--aim); stroke-width: 13; } 45% { stroke: var(--aim); stroke-width: 21; } 100% { stroke: var(--aim); stroke-width: 13; } }
 .stage.off .tick { opacity: .75; }
 
+/* Your sweet spot, as heat color in the ring's metal; and your ghost, a pale marker where it was at this moment */
+.glow { pointer-events: none; } .glow-pip { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
+.ghost-body { fill: var(--ink); opacity: .5; } .ghost-eye { fill: var(--bg); }
+.ghost-knob { transition: transform .9s cubic-bezier(.3, .7, .3, 1); }
+
 /* Set temperature: sits in the gap at the bottom of the dial */
 .set-row { position: relative; z-index: 1; display: flex; align-items: flex-end; justify-content: space-between; margin-top: calc(var(--d) * -.055); }
-.target { text-align: center; padding-bottom: 6px; }
-.zone { font-size: 14px; font-weight: 650; color: var(--aim); }
-.target-num { font-size: 40px; line-height: 1; font-weight: 650; }
+.target { display: block; min-width: 116px; margin: 0 0 -6px; padding: 0 8px 12px; border: 0; background: transparent; text-align: center; border-radius: 16px; }
+.zone { display: block; font-size: 14px; font-weight: 650; color: var(--aim); }
+.target-num { display: block; font-size: 40px; line-height: 1; font-weight: 650; }
 .step { flex: none; width: 68px; height: 56px; border-radius: 22px; border: 1.5px solid var(--line); background: var(--panel); font-size: 32px; line-height: 1; font-weight: 500; }
 .set-row .step { touch-action: none; } /* held down to keep stepping: a thumb that slides a little must not end it */
 .step:active:not(:disabled) { background: var(--raise); }
@@ -137,6 +144,24 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 .rung.on { background: var(--c); border-color: var(--c); color: var(--on); }
 .rung.next { border-color: var(--c); animation: rung-next 1.6s ease-in-out infinite; }
 @keyframes rung-next { 50% { background: var(--raise); } }
+
+/* The same row after a session: how was that one? */
+.rate-ask { flex: none; width: 76px; align-self: center; font-size: 14.5px; line-height: 1.15; font-weight: 600; color: var(--dim); }
+.rate-row .rate-seg { flex: 1; min-width: 0; padding: 0; gap: 6px; background: transparent; }
+.rate-seg .seg-btn { min-width: 0; min-height: var(--tap); border: 1.5px solid var(--line); border-radius: 15px; background: var(--panel); color: var(--ink); font-size: 16.5px; }
+.rate-row .icon-btn, .ghost-row .icon-btn { margin: 0 -6px 0 -4px; }
+.rate-item .seg-btn { min-width: 48px; font-size: 15px; } .rate-item .seg { padding: 2px; }
+.big-seg .seg-btn { min-height: var(--tap); }
+/* ...and while a ghost is on: its line with yours on top, and the button that follows it */
+.ghost-mini { display: block; flex: 1; min-width: 0; height: var(--tap); padding: 0; border: 1.5px solid var(--line); border-radius: 15px; background: var(--panel); overflow: hidden; }
+.ghost-mini svg { display: block; width: 100%; height: 100%; }
+.ghost-line { fill: none; stroke: var(--ink); opacity: .26; stroke-linecap: round; stroke-linejoin: round; }
+.ghost-mark { fill: var(--ink); } .ghost-mark .ghost-eye { fill: var(--panel); }
+.ghost-go { flex: none; display: flex; flex-direction: column; align-items: center; justify-content: center; width: 112px; height: var(--tap); padding: 0 6px; border: 1.5px solid var(--line); border-radius: 15px; background: transparent; line-height: 1.1; }
+.ghost-go:disabled { opacity: 1; }
+.ghost-top { display: block; font-size: 13px; font-weight: 600; color: var(--dim); white-space: nowrap; } .ghost-big { display: block; font-size: 18px; font-weight: 700; white-space: nowrap; }
+.ghost-go.asks { background: var(--c); border-color: var(--c); color: var(--on); animation: ghost-ask 1.4s ease-in-out infinite; } .ghost-go.asks .ghost-top { color: var(--on); }
+@keyframes ghost-ask { 50% { filter: brightness(1.16); } }
 
 /* The bowl strip */
 .strip { display: flex; align-items: center; gap: 8px; min-height: 64px; padding: 0 10px 0 0; border-radius: 20px; background: var(--panel); }
@@ -162,10 +187,13 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 .btn.wide { width: 100%; margin-top: 12px; }
 .btn.ghost { background: transparent; }
 .btn.small { min-width: var(--tap); white-space: nowrap; padding: 0 13px; font-size: 15px; border-radius: 15px; }
+.dock .heater { flex: 1; width: auto; min-width: 0; }
 .heater { display: flex; align-items: center; justify-content: center; gap: 8px; background: var(--aim); border-color: var(--aim); color: var(--on); }
 .heater .stop-ico { display: none; }
 .heater.on { background: var(--panel); border-color: var(--line); color: var(--ink); }
 .heater.on .stop-ico { display: block; } .heater.busy .stop-ico { display: none; }
+.ghost-btn { flex: none; width: 68px; min-height: 68px; padding: 0; border-radius: 24px; display: grid; place-items: center; background: var(--panel); } .ghost-btn .ico { width: 30px; height: 30px; }
+.ghost-btn.on { background: var(--ink); border-color: var(--ink); color: var(--bg); }
 .dock.live .heater { width: 104px; flex: none; padding: 0; font-size: 17px; }
 .keep { position: relative; flex: 1; min-width: 0; min-height: 68px; padding: 0 20px; display: flex; align-items: center; justify-content: space-between; gap: 8px; border-radius: 24px; border: 1.5px solid var(--aim); background: var(--panel); overflow: hidden; font-weight: 650; font-size: 19px; text-align: left; }
 .keep-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--aim); opacity: .26; transition: width 1s linear; }
@@ -207,7 +235,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 @keyframes rise { from { transform: translateY(40px); opacity: 0; } }
 @keyframes drop { from { transform: translateY(-16px); opacity: 0; } }
 .sheet { position: fixed; inset: 0; z-index: 5; background: var(--bg); overflow-y: auto; overscroll-behavior: contain; padding-bottom: calc(28px + var(--safe-b)); animation: rise .22s cubic-bezier(.2, .8, .3, 1); }
-.sheet.half { z-index: 8; } #sessionSheet { z-index: 6; } /* the scrim sits under these two and over everything else, also when Steps opens from Settings */
+.sheet.half { z-index: 8; } #sessionSheet, .sheet.over { z-index: 6; } .sheet.top-sheet { z-index: 8; } /* the scrim sits under these two and over everything else, also when Steps opens from Settings */
 .sheet.half { top: auto; max-width: 480px; margin: 0 auto; max-height: 88%; border-radius: 28px 28px 0 0; background: var(--bg); border-top: 1.5px solid var(--line); }
 .sheet-top { position: sticky; top: 0; z-index: 1; max-width: 480px; margin: 0 auto; display: flex; align-items: center; gap: 4px; padding: calc(6px + var(--safe-t)) 8px 6px; background: var(--bg); }
 .sheet.half .sheet-top { padding: 12px 8px 4px 20px; justify-content: space-between; }
@@ -237,7 +265,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 .switch:checked::after { transform: translateX(22px); background: var(--on); }
 .switch:disabled { opacity: .38; }
 .switch-row { cursor: pointer; }
-.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 8px; }
 .chip { min-height: 44px; padding: 0 15px; border-radius: 22px; border: 1.5px solid var(--line); background: transparent; font-weight: 600; font-size: 15px; }
 .chip:active { background: var(--raise); }
 .pair { display: flex; gap: 10px; margin-top: 12px; } .pair .btn { flex: 1; min-width: 0; padding: 0 10px; }
@@ -273,7 +301,29 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 .bowl-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 100%; border-radius: 8px; background: var(--hot); transition: width 1s linear, background .6s; }
 .bowl-tick { position: absolute; top: -5px; bottom: -5px; left: 10%; width: 2.5px; border-radius: 2px; background: var(--ink); }
 
+/* The jar shelf: three jars to a plank */
+.shelf { display: flex; flex-wrap: wrap; align-items: flex-start; margin: 10px 0 4px; }
+.jar, .jar-gap { width: 33.33%; } .jar { display: block; min-width: 0; padding: 6px 0 10px; border: 0; background: transparent; text-align: center; line-height: 1.2; }
+.jar-art { display: block; width: 100%; height: 76px; border-bottom: 5px solid var(--raise); } .jar-gap { height: 82px; margin-top: 0; border-bottom: 5px solid var(--raise); }
+.jar-name { display: block; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; margin: 8px 4px 0; font-size: 14.5px; font-weight: 650; overflow: hidden; overflow-wrap: anywhere; } .jar-sub { display: block; font-size: 13px; color: var(--dim); white-space: nowrap; }
+.jar-back { fill: var(--well-in); } .jar-herb { fill: var(--herb); } .jar-herb.faint { opacity: .3; } .jar-glass { fill: none; stroke: var(--edge); stroke-width: 2.4; } .jar-lid { fill: var(--edge); }
+.jar-label { fill: var(--ink); } .jar-init { fill: var(--bg); font-size: 13px; font-weight: 700; }
+.jar.on .jar-glass { stroke: var(--aim); } .jar.on .jar-lid { fill: var(--aim); } .jar.on .jar-name { color: var(--aim); }
+.jar-new { fill: none; stroke: var(--line); stroke-width: 2.4; stroke-dasharray: 5 5; } .jar-plus { fill: none; stroke: var(--dim); stroke-width: 3; stroke-linecap: round; } .jar.add .jar-name { font-weight: 600; color: var(--dim); }
+.jar-now { border-bottom: 0; padding: 10px 14px; border-radius: 18px; background: var(--panel); margin-top: 8px; }
+.jar-head { display: flex; align-items: center; gap: 18px; } .jar-big { flex: none; width: 108px; height: 122px; } .jar-bowls { font-size: 25px; line-height: 1.15; font-weight: 650; }
+
 /* The log */
+.tiles { display: flex; gap: 8px; margin: 4px 0 18px; }
+.tile { display: block; flex: 1; min-width: 0; min-height: 74px; padding: 11px 10px; border: 1.5px solid var(--line); border-radius: 18px; background: transparent; text-align: left; }
+.tile:active { background: var(--panel); } .tile.note { border-color: var(--aim); }
+.tile b { display: block; font-size: 19px; line-height: 1.1; font-weight: 650; white-space: nowrap; } .tile span { display: block; margin-top: 4px; font-size: 13px; line-height: 1.15; color: var(--dim); }
+.ask-row { margin-top: 14px; border-top: 1.5px solid var(--panel); }
+
+/* The checkup */
+.care-bar { overflow: hidden; } .care-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; border-radius: 8px; background: var(--dim); } .care-fill.due { background: var(--aim); }
+.care-fig { display: flex; align-items: baseline; gap: 10px; margin-top: 4px; } .care-fig b { font-size: 40px; line-height: 1.1; font-weight: 650; } .care-fig span { color: var(--dim); font-size: 14.5px; }
+
 .empty { padding: 12px 0; } .empty-title { text-align: center; font-size: 22px; font-weight: 650; margin: 8px 0 6px; }
 .print-big { display: block; width: min(74vw, 290px); aspect-ratio: 1; margin: 4px auto 8px; }
 .log-headline { font-size: 21px; line-height: 1.25; font-weight: 650; margin: 6px 0 4px; }
@@ -306,7 +356,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 @media (max-height: 620px) { #soundNote { display: none; } } /* no room for it; any tap at all does what it asks */
 @media (min-height: 800px) { .ribbon { display: block; } } /* tall phones have room for the session's own line */
 @media (max-width: 385px) { .app.demo .mark { display: none; } .strip.live .est, .strip.tight .thc, .strip.tight .cup, .brand.on #brandText { display: none; } }
-@media (max-width: 345px) { .rung { font-size: 15.5px; } .cup, .left-sub, .app.demo .batt-icon { display: none; } .look { font-size: 12px; } .btn.small { padding: 0 9px; } .keep { padding: 0 14px; } .dock.live .heater { width: 88px; } .brand #brandText { display: none; } }
+@media (max-width: 345px) { .rate-ask { display: none; } .ghost-go { width: 98px; } .tile { padding: 11px 8px; } .tile b { font-size: 17px; } .rung { font-size: 15.5px; } .cup, .left-sub, .app.demo .batt-icon { display: none; } .look { font-size: 12px; } .btn.small { padding: 0 9px; } .keep { padding: 0 14px; } .dock.live .heater { width: 88px; } .brand #brandText { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
   .stage.flash .bezel { stroke: var(--aim); stroke-width: 19; }
@@ -323,6 +373,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
   <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
   <symbol id="i-steps" viewBox="0 0 24 24"><path d="M3.5 19.5h4.8v-4.7h4.8v-4.7h4.8V5.5h3"/></symbol>
   <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/></symbol>
+  <symbol id="i-ghost" viewBox="0 0 24 24"><path d="M5 20.5V11a7 7 0 0 1 14 0v9.5l-2.4-2.1-2.3 2.1-2.3-2.1-2.3 2.1-2.3-2.1Z"/><path d="M9.6 10.8v.9M14.4 10.8v.9"/></symbol>
   <symbol id="i-next" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
 </svg>
 
@@ -336,14 +387,14 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
     <span id="battText">--</span>
   </button>
   <button id="muteBtn" class="icon-btn" aria-label="Turn sounds off" aria-pressed="false"><svg class="ico"><use id="muteIcon" href="#i-sound"></use></svg></button>
-  <button id="logBtn" class="icon-btn" aria-label="Session log"><svg class="ico"><use href="#i-log"></use></svg></button>
+  <button id="logBtn" class="icon-btn" aria-label="Session log"><svg class="ico"><use href="#i-log"></use></svg><span id="logDot" class="dot" hidden></span></button>
   <button id="settingsBtn" class="icon-btn" aria-label="Settings"><svg class="ico"><use href="#i-gear"></use></svg></button>
 </header>
 
 <main id="mainArea" class="main">
   <div class="gap"></div>
   <section id="stage" class="stage" aria-label="Temperature">
-    <span id="verTag" class="ver">r25</span>
+    <span id="verTag" class="ver">r26</span>
     <svg id="dial" class="dial" viewBox="0 0 360 300" aria-hidden="true">
       <defs>
         <linearGradient id="gMetal" gradientUnits="userSpaceOnUse" x1="90" y1="10" x2="250" y2="330"><stop offset="0" class="metal-hi"/><stop offset="0.5" class="metal-mid"/><stop offset="1" class="metal-lo"/></linearGradient>
@@ -352,8 +403,10 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
       <circle class="well" cx="180" cy="178" r="112" fill="url(#gWell)"/>
       <path class="bezel" d="M60.5 297.5A169 169 0 1 1 299.5 297.5" stroke="url(#gMetal)"/>
       <path class="bezel-edge" d="M55.9 302.1A175.5 175.5 0 1 1 304.1 302.1"/>
+      <g id="dialGlow" class="glow"></g>
       <g id="dialTicks"></g>
       <g id="dialLabels"></g>
+      <g id="dialGhost" class="knob ghost-knob off"><rect x="333" y="169" width="31" height="18" rx="9" class="ghost-body"/><circle cx="344.5" cy="178" r="2.3" class="ghost-eye"/><circle cx="352.5" cy="178" r="2.3" class="ghost-eye"/></g>
       <g id="dialKnob" class="knob off"><rect x="333" y="169" width="31" height="18" rx="9" class="knob-body"/><path d="M341.5 174v8M346.5 174v8M351.5 174v8" class="knob-grip"/></g>
       <path id="dialGrab" class="grab" d="M73.9 284.1A150 150 0 1 1 286.1 284.1"/>
     </svg>
@@ -381,16 +434,27 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
   <div id="control" class="control">
     <div id="setRow" class="set-row">
       <button id="minusBtn" class="step" aria-label="Lower the target">&minus;</button>
-      <div class="target">
-        <div id="zoneText" class="zone">Target</div>
-        <div id="targetTemp" class="target-num">--</div>
-      </div>
+      <button id="targetBtn" class="target">
+        <span id="zoneText" class="zone">Target</span>
+        <span id="targetTemp" class="target-num">--</span>
+      </button>
       <button id="plusBtn" class="step" aria-label="Raise the target">+</button>
     </div>
 
     <div id="stepsRow" class="steps-row">
       <div id="steps" class="steps" role="group" aria-label="Your steps. Tap one to go there"></div>
       <button id="stepsEdit" class="icon-btn edge" aria-label="Change your steps"><svg class="ico"><use href="#i-steps"></use></svg></button>
+    </div>
+    <!-- These two take the steps' place for a while, so nothing on this screen moves or shrinks for them -->
+    <div id="rateRow" class="steps-row rate-row" hidden>
+      <span class="rate-ask">How was that one?</span>
+      <div id="rateBtns" class="seg rate-seg" role="group" aria-label="How was that session?"></div>
+      <button id="rateSkip" class="icon-btn slim" aria-label="Skip this one"><svg class="ico"><use href="#i-close"></use></svg></button>
+    </div>
+    <div id="ghostRow" class="steps-row ghost-row" hidden>
+      <button id="ghostMiniBtn" class="ghost-mini" aria-label="Your line against the ghost's. Open the ghost page"><svg id="ghostMini" viewBox="0 0 180 48" aria-hidden="true"></svg></button>
+      <button id="ghostGo" class="ghost-go"><span id="ghostGoTop" class="ghost-top">Starts at</span><span id="ghostGoBig" class="ghost-big">--</span></button>
+      <button id="ghostOff" class="icon-btn slim" aria-label="Turn the ghost off"><svg class="ico"><use href="#i-close"></use></svg></button>
     </div>
   </div>
 
@@ -415,6 +479,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
   <p id="heaterNote" class="help center note" hidden></p>
   <div id="dock" class="dock">
     <button id="heaterBtn" class="btn big heater"><svg class="ico stop-ico"><use href="#i-stop"></use></svg><span id="heaterText">Start heating</span></button>
+    <button id="ghostBtn" class="btn ghost-btn" aria-pressed="false" aria-label="Race your ghost"><svg class="ico"><use href="#i-ghost"></use></svg></button>
     <button id="keepBtn" class="keep" hidden>
       <span id="timeBar" class="keep-fill" aria-hidden="true"></span>
       <span id="keepText" class="keep-text">Keep going</span>
@@ -479,6 +544,15 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
       <button id="bowlNew2" class="btn ghost">New bowl</button>
     </div>
 
+    <h3>Jar shelf</h3>
+    <p id="shelfHelp" class="help">Add a jar and its THC % fills in by itself. Say how much is in it and you'll see about how many bowls are left. Names stay on this phone.</p>
+    <div id="shelf" class="shelf" role="group" aria-label="Your jars. Tap one to use it"></div>
+    <div id="jarNow" class="row jar-now" hidden>
+      <div class="row-text"><div id="jarNowName" class="row-title">--</div><div id="jarNowSub" class="row-sub">--</div></div>
+      <button id="jarEdit" class="btn small">Open jar</button>
+    </div>
+    <button id="jarOld" class="btn wide" hidden>Bring in strains from the older app</button>
+
     <h3>This bowl</h3>
     <label class="row">
       <span class="row-text"><span class="row-title">THC %</span><span class="row-sub">From the label. Sets the milligrams shown, not the timing</span></span>
@@ -517,12 +591,50 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
   </div>
 </section>
 
+<section id="jarSheet" class="sheet top-sheet" hidden role="dialog" aria-modal="true" aria-labelledby="jarTitle">
+  <header class="sheet-top">
+    <button id="jarClose" class="icon-btn" aria-label="Back to the shelf"><svg class="ico"><use href="#i-back"></use></svg></button>
+    <h2 id="jarTitle">Jar</h2>
+  </header>
+  <div class="sheet-body">
+    <div class="jar-head">
+      <svg id="jarBig" class="jar-big" viewBox="0 0 64 72" aria-hidden="true"></svg>
+      <div class="row-text"><div id="jarBowls" class="jar-bowls">--</div><div id="jarBowlsSub" class="row-sub">--</div></div>
+    </div>
+    <label class="field"><span>Name</span><input id="jarName" class="text" type="text" maxlength="40" autocomplete="off" autocapitalize="words" placeholder="Strain" aria-label="Name of the strain"></label>
+    <label class="row">
+      <span class="row-text"><span class="row-title">THC %</span><span class="row-sub">From the label. Fills in on the Bowl page</span></span>
+      <input id="jarThc" class="num" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="like 22" aria-label="THC percent">
+    </label>
+    <label class="row">
+      <span class="row-text"><span class="row-title">Grams in it now</span><span class="row-sub">Each bowl you heat comes off this</span></span>
+      <input id="jarLeft" class="num" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="like 3.5" aria-label="Grams in the jar now">
+    </label>
+    <div class="row col">
+      <div class="row-title">New bag</div>
+      <div id="jarBags" class="chips"></div>
+    </div>
+    <p id="jarBest" class="help" hidden></p>
+    <button id="jarAdd" class="btn wide primary" hidden>Put it on the shelf</button>
+    <div id="jarOwn" class="pair">
+      <button id="jarUseBtn" class="btn primary">Put it in the bowl</button>
+      <button id="jarDelete" class="btn ghost">Take it off</button>
+    </div>
+    <p class="help">The name stays on this phone. It isn't on the website or in pictures you save. A backup file does hold it.</p>
+  </div>
+</section>
+
 <section id="logSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="logTitle">
   <header class="sheet-top">
     <button id="logClose" class="icon-btn" aria-label="Close the log"><svg class="ico"><use href="#i-back"></use></svg></button>
     <h2 id="logTitle">Session log</h2>
   </header>
   <div class="sheet-body">
+    <div class="tiles">
+      <button id="sweetTile" class="tile"><b id="sweetTileVal">--</b><span id="sweetTileSub">your sweet spot</span></button>
+      <button id="ghostTile" class="tile"><b id="ghostTileVal">--</b><span id="ghostTileSub">your ghost</span></button>
+      <button id="careTile" class="tile"><b id="careTileVal">--</b><span id="careTileSub">Crafty checkup</span></button>
+    </div>
     <div id="logEmpty" class="empty">
       <svg id="emptyPrint" class="print-big" viewBox="0 0 200 200" aria-hidden="true"></svg>
       <p class="empty-title">Your sessions land here</p>
@@ -547,13 +659,107 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
   <div class="sheet-body">
     <svg id="sessionPrint" class="print-big" viewBox="0 0 200 200" role="img" aria-label="Heat print of this session"></svg>
     <p id="sessionLine" class="log-headline center"></p>
+    <div id="sessionRate" class="seg wide big-seg" role="group" aria-label="How was this session?"></div>
     <svg id="sessionChart" class="trace" role="img" aria-label="Temperature during the session"></svg>
+    <p id="sessionRaceText" class="help" hidden></p>
+    <svg id="sessionRace" class="trace" role="img" aria-label="This session against its ghost" hidden></svg>
     <div id="sessionFacts" class="info"></div>
     <button id="sessionRepeat" class="btn wide primary">Save its temperatures as steps</button>
+    <button id="sessionGhost" class="btn wide">Make this my ghost</button>
     <div class="pair">
       <button id="sessionSave" class="btn">Save the picture</button>
       <button id="sessionDelete" class="btn ghost">Delete</button>
     </div>
+  </div>
+</section>
+
+<section id="sweetSheet" class="sheet over" hidden role="dialog" aria-modal="true" aria-labelledby="sweetTitle">
+  <header class="sheet-top">
+    <button id="sweetClose" class="icon-btn" aria-label="Close the sweet spot"><svg class="ico"><use href="#i-back"></use></svg></button>
+    <h2 id="sweetTitle">Sweet spot</h2>
+  </header>
+  <div class="sheet-body">
+    <p id="sweetHead" class="log-headline">Rate 3 sessions to find it</p>
+    <p id="sweetSub" class="help">After a session, tap Meh, Good or Wow under the dial.</p>
+    <svg id="sweetChart" class="trace" role="img" aria-label="How much you like each temperature" hidden></svg>
+    <button id="sweetGo" class="btn wide primary" hidden>--</button>
+    <div id="sweetTodo" hidden>
+      <h3>Rate your last sessions</h3>
+      <div id="sweetList"></div>
+    </div>
+    <label class="row switch-row ask-row">
+      <span class="row-text"><span class="row-title">Ask after a session</span><span class="row-sub">Three buttons under the dial once the heater is off</span></span>
+      <input id="askSwitch" type="checkbox" class="switch">
+    </label>
+    <h3>How it works this out</h3>
+    <p class="help">Measured: which temperatures you set and for how long. Yours: the ratings. Estimated: everything on this page.</p>
+    <p class="help">A rating is shared out over the temperatures of that session by time, so it says most about where you spent the most of it. Bars going up are what you like, grey ones going down are what you don't. Newer sessions count a little more.</p>
+    <p class="help">You can rate or change any session from its page in the log.</p>
+  </div>
+</section>
+
+<section id="ghostSheet" class="sheet over" hidden role="dialog" aria-modal="true" aria-labelledby="ghostTitle">
+  <header class="sheet-top">
+    <button id="ghostClose" class="icon-btn" aria-label="Close the ghost page"><svg class="ico"><use href="#i-back"></use></svg></button>
+    <h2 id="ghostTitle">Your ghost</h2>
+  </header>
+  <div class="sheet-body">
+    <p id="ghostHead" class="log-headline">No ghost yet</p>
+    <p id="ghostSub" class="help"></p>
+    <svg id="ghostChart" class="trace" role="img" aria-label="The ghost's temperatures" hidden></svg>
+    <button id="ghostToggle" class="btn wide primary">Race it next time</button>
+    <p id="ghostBest" class="help" hidden></p>
+    <div id="ghostPlan" class="info" hidden></div>
+    <div id="ghostOthers" hidden>
+      <h3>Race another one</h3>
+      <div id="ghostList"></div>
+    </div>
+    <h3>How a race works</h3>
+    <p class="help">Turn the ghost on with the button beside Heat, then heat up as usual. The clock starts for both of you when your Crafty is ready.</p>
+    <p class="help">The pale marker on the dial is where your ghost was at that moment. When it moves, the button under the dial shows its temperature. Tap it to follow. The app never changes your temperature by itself.</p>
+    <p class="help">Your score is how much of the time you were set to the same temperature as the ghost.</p>
+  </div>
+</section>
+
+<section id="careSheet" class="sheet over" hidden role="dialog" aria-modal="true" aria-labelledby="careTitle">
+  <header class="sheet-top">
+    <button id="careClose" class="icon-btn" aria-label="Close the checkup"><svg class="ico"><use href="#i-back"></use></svg></button>
+    <h2 id="careTitle">Crafty checkup</h2>
+  </header>
+  <div class="sheet-body">
+    <p id="careHead" class="log-headline">Still getting to know your Crafty</p>
+
+    <h3>Cleaning</h3>
+    <p id="careCount" class="help">--</p>
+    <div class="bowl-bar care-bar"><div id="careBar" class="care-fill"></div></div>
+    <div class="pair">
+      <button id="careClean" class="btn">I cleaned it</button>
+      <button id="careLater" class="btn ghost" hidden>Ask me later</button>
+    </div>
+    <div class="row">
+      <div class="row-text"><div class="row-title">Remind me after</div><div class="row-sub">Sessions between cleanings</div></div>
+      <div class="stepper">
+        <button id="careMinus" class="step sm" aria-label="Fewer sessions">&minus;</button>
+        <span id="careEvery" class="step-val">25</span>
+        <button id="carePlus" class="step sm" aria-label="More sessions">+</button>
+      </div>
+    </div>
+    <p class="help">A count, not a measurement: the Crafty can't feel dirt. 25 is about two weeks at two sessions a day. Clean sooner if it pulls hard or tastes old.</p>
+
+    <h3>Heating up</h3>
+    <div class="care-fig"><b id="careHeatBig">--</b><span id="careHeatUnit"></span></div>
+    <p id="careHeatLine" class="help">--</p>
+    <svg id="careHeatChart" class="trace" role="img" aria-label="Heat-up time" hidden></svg>
+
+    <h3>Battery</h3>
+    <div class="care-fig"><b id="careBattBig">--</b><span id="careBattUnit"></span></div>
+    <p id="careBattLine" class="help">--</p>
+    <svg id="careBattChart" class="trace" role="img" aria-label="Minutes of heat per charge" hidden></svg>
+    <div id="careUseRow" class="info" hidden><div class="info-row"><span>Heater use in its whole life</span><span id="careUse">--</span></div></div>
+
+    <h3>What it goes by</h3>
+    <p class="help">Measured: seconds from cold to your temperature, and the battery percent each session used. Estimated: minutes per full charge, evened out for how hot you ran it. Each dot is a session, the line is the usual, and a small tick is a cleaning.</p>
+    <p class="help">It needs a few weeks of your own sessions before it can see a change. Storz &amp; Bickel says 60 to 80 seconds to heat up on a full battery.</p>
   </div>
 </section>
 
@@ -613,6 +819,10 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
     <label class="row switch-row">
       <span class="row-text"><span class="row-title">Bowl heads-up</span><span class="row-sub">A soft note when the gauge thinks the bowl is done</span></span>
       <input id="tellSwitch" type="checkbox" class="switch">
+    </label>
+    <label class="row switch-row">
+      <span class="row-text"><span class="row-title">Ask how it was</span><span class="row-sub">Meh, Good or Wow under the dial after a session</span></span>
+      <input id="askSwitch2" type="checkbox" class="switch">
     </label>
     <label id="soundRow" class="row switch-row">
       <span class="row-text"><span class="row-title">Alert sounds</span><span class="row-sub">Off: buzz and flash only</span></span>
@@ -685,7 +895,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
     <button id="updateBtn" class="btn wide primary" hidden>Update now</button>
 
     <h3>Your data</h3>
-    <p class="help">Your log, steps, bowl learning and settings live only on this phone. Clearing Chrome's data erases them, so a copy is worth having.</p>
+    <p class="help">Your log, ratings, jars, steps, bowl learning and settings live only on this phone. Clearing Chrome's data erases them, so a copy is worth having.</p>
     <div class="pair">
       <button id="backupBtn" class="btn">Save a backup</button>
       <button id="restoreBtn" class="btn ghost">Restore one</button>
@@ -697,7 +907,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
     </div>
 
     <h3>About</h3>
-    <p class="help">Crafty Remote <span id="aboutVer">r25</span>. Not made by Storz &amp; Bickel. Everything stays on this phone; the app sends nothing anywhere. Typeface: National Park, SIL Open Font License.</p>
+    <p class="help">Crafty Remote <span id="aboutVer">r26</span>. Not made by Storz &amp; Bickel. Everything stays on this phone; the app sends nothing anywhere. Typeface: National Park, SIL Open Font License.</p>
   </div>
 </section>
 
@@ -708,7 +918,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 <script>
 "use strict";
 // Bump on every build. The build number (the last word) is shown at the top of the page and in Settings.
-const VERSION = "2026-12-22 r25";
+const VERSION = "2026-12-22 r26";
 const BUILD = VERSION.split(" ").pop();
 // ---- The Crafty's Bluetooth map ----
 // Checked Dec 7, 2026 against two open-source projects that talk to the Crafty: reactive-volcano-app
@@ -783,11 +993,12 @@ const KEY = {
   unit: "crafty-unit", alert: "crafty-alert", sound: "crafty-alert-sound", device: "crafty-device", bowl: "crafty-bowl", // since r22 or before
   look: "crafty-look", motion: "crafty-motion", mute: "crafty-mute", vol: "crafty-volume", voice: "crafty-voice",
   touch: "crafty-touch-sound", haptic: "crafty-haptics", warn: "crafty-warn", tell: "crafty-bowl-tell", popup: "crafty-popups", lock: "crafty-lock-screen",
-  plans: "crafty-plans", log: "crafty-log", batt: "crafty-battery", offOk: "crafty-off-ok"
+  plans: "crafty-plans", log: "crafty-log", batt: "crafty-battery", offOk: "crafty-off-ok",
+  ask: "crafty-ask-rating", ghost: "crafty-ghost", care: "crafty-care", jars: "crafty-jars" // since r26
 };
 // While the demo runs, anything it would teach the app goes to a scratch copy that is thrown away afterwards, so a
 // pretend session can't end up in your log, your battery figures or the bowl gauge.
-const DEMO_KEYS = [KEY.bowl, KEY.log, KEY.batt, KEY.device, KEY.offOk];
+const DEMO_KEYS = [KEY.bowl, KEY.log, KEY.batt, KEY.device, KEY.offOk, KEY.ghost, KEY.care, KEY.jars];
 let scratch = null;
 const store = {
   get(k) { if (scratch && DEMO_KEYS.includes(k)) return k in scratch ? scratch[k] : null; try { return localStorage.getItem(k); } catch (e) { return null; } },
@@ -810,13 +1021,13 @@ const S = {
   offWant: null, offBusy: false,        // a new shut-off time you're choosing, and one being sent
   flashUntil: 0,
   // Your choices, filled in by loadChoices()
-  look: "titanium", motion: true, alertOn: true, alertSound: true, warnOn: true, tellOn: true, mute: false, touchSound: true, haptic: true, popup: false, lock: false, vol: 70, voice: "titanium"
+  look: "titanium", motion: true, alertOn: true, alertSound: true, warnOn: true, tellOn: true, askOn: true, mute: false, touchSound: true, haptic: true, popup: false, lock: false, vol: 70, voice: "titanium"
 };
 function loadChoices() {
   const u = store.get(KEY.unit), v = store.get(KEY.vol), voice = store.get(KEY.voice), quiet = !store.flag(KEY.sound, true); // whoever switched r22's chime off starts out quiet
   S.unit = u === "C" ? "C" : "F";
   S.look = store.get(KEY.look) || "titanium"; S.motion = store.flag(KEY.motion, true);
-  S.alertOn = store.flag(KEY.alert, true); S.alertSound = !quiet; S.warnOn = store.flag(KEY.warn, true); S.tellOn = store.flag(KEY.tell, true);
+  S.alertOn = store.flag(KEY.alert, true); S.alertSound = !quiet; S.warnOn = store.flag(KEY.warn, true); S.tellOn = store.flag(KEY.tell, true); S.askOn = store.flag(KEY.ask, true);
   S.mute = store.flag(KEY.mute, false); S.touchSound = store.flag(KEY.touch, !quiet); S.haptic = store.flag(KEY.haptic, true);
   S.popup = store.flag(KEY.popup, false); S.lock = store.flag(KEY.lock, false);
   S.vol = v !== null && v !== "" && isFinite(+v) ? clamp(Math.round(+v), 0, 100) : 70; S.voice = voice || "titanium";
@@ -1171,6 +1382,11 @@ const SOUNDS = {
   off:     { kind: "alert", loud: 0.6, secs: 2, buzz: [300, 80, 60], notes: () => [[587.33, 0, 0.75], [440, 0.17, 0.7], [329.63, 0.34, 0.7], [293.66, 0.51, 0.9]] },
   bowl:    { kind: "alert", loud: 0.58, secs: 2.6, buzz: [60, 120, 160], notes: () => [[293.66, 0, 0.9], [440, 0.02, 0.5], [739.99, 0.32, 0.5], [880, 0.46, 0.45]] },
   full:    { kind: "alert", loud: 0.56, secs: 2, buzz: [60, 60, 60], notes: () => [[440, 0, 0.6], [587.33, 0.11, 0.65], [739.99, 0.22, 0.7], [880, 0.33, 0.8]] },
+  rate1:   { kind: "touch", loud: 0.3, secs: 1.3, buzz: 10, notes: () => [[440, 0, 0.6], [392, 0.1, 0.5]] },
+  rate2:   { kind: "touch", loud: 0.34, secs: 1.4, buzz: 14, notes: () => [[440, 0, 0.55], [587.33, 0.1, 0.65]] },
+  rate3:   { kind: "touch", loud: 0.4, secs: 1.5, buzz: [14, 40, 24], notes: () => [[440, 0, 0.5], [587.33, 0.08, 0.6], [880, 0.16, 0.75], [1174.66, 0.26, 0.5]] },
+  sweet:   { kind: "touch", loud: 0.3, secs: 1.3, buzz: 22, notes: c => [[tuned(c), 0, 0.6], [semi(tuned(c), 7), 0.03, 0.4]] },
+  ghost:   { kind: "alert", loud: 0.56, secs: 2.2, buzz: [40, 80, 40], notes: c => { const r = tuned(c); return [[semi(r, 12), 0, 0.35], [semi(r, 7), 0.16, 0.45], [r, 0.34, 0.7]]; } },
   error:   { kind: "touch", loud: 0.4, secs: 0.6, buzz: [30, 40, 30], notes: () => [[220, 0, 0.9, true], [207.65, 0.13, 0.9, true]] }
 };
 // Renders a sound to one channel of samples: strikes, a little room, then an even loudness.
@@ -1244,15 +1460,20 @@ function sound(id, c = S.target != null ? S.target : BM.REF, force = false) {
   try { Promise.resolve(x.resume()).then(() => { if (x.state === "running" && now() - asked < 1500) playNow(id, c); }, () => {}); } catch (e) {}
 }
 // One click of the dial. Turning fast would machine-gun, so clicks closer than 28 ms are skipped.
-let detentAt = 0;
-function detent(c) { const t = now(); if (t - detentAt < 28) return; detentAt = t; sound("click", c); }
+// Passing the middle of your sweet spot rings instead of clicks, so you can find it without looking.
+let detentAt = 0, detentC = null;
+function detent(c) {
+  const t = now(), was = detentC, spot = sweet().peak; detentC = c;
+  if (spot != null && was != null && !same(was, spot) && (same(c, spot) || (was < spot) !== (c < spot)) && t - detentAt < 5000) { detentAt = t; sound("sweet", spot); return; }
+  if (t - detentAt < 28) return; detentAt = t; sound("click", c);
+}
 
 function setVol(v, final) { S.vol = clamp(Math.round(+v), 0, 100); store.set(KEY.vol, S.vol); if (A.out) A.out.gain.value = gainNow(); if (S.vol > 0 && S.mute) setMute(false); if (final) sound("step", undefined, true); render(); }
 function setMute(on) { S.mute = !!on; store.set(KEY.mute, on ? "1" : "0"); if (A.out) A.out.gain.value = gainNow(); if (!on) { unlockSound(); if (!S.vol) S.vol = 50; } render(); }
 function toggleMute() { setMute(!S.mute); if (!S.mute) sound("tap"); toast(S.mute ? "Sounds off. You still get the buzzes." : "Sounds on.", 2000); }
 function setVoice(id) { if (!VOICES[id]) return; S.voice = id; store.set(KEY.voice, id); unlockSound(); sound("ready", undefined, true); render(); }
 // What "Hear them" in Settings offers, in the order a session plays them
-const PREVIEWS = [["heat", "Heater on"], ["ready", "Ready"], ["step", "Step"], ["keep", "Keep going"], ["bowl", "Bowl done"], ["warn", "1 minute left"], ["last", "20 seconds left"], ["off", "Shut itself off"], ["full", "Charged"]];
+const PREVIEWS = [["heat", "Heater on"], ["ready", "Ready"], ["step", "Step"], ["keep", "Keep going"], ["bowl", "Bowl done"], ["ghost", "Ghost moved"], ["warn", "1 minute left"], ["last", "20 seconds left"], ["off", "Shut itself off"], ["full", "Charged"]];
 // ---- Drawing ----
 // The one place the main screen and Settings are updated from S. Everything shown comes from what the Crafty last
 // reported. The dial (05b), bowl (08d), log (08g), steps (08f) and big view (08i) draw their own parts from here.
@@ -1350,7 +1571,7 @@ function draw() {
   put($("hubLabel"), "hidden", !live);
   put($("nowTemp"), "hidden", !live);
   putDeg($("nowTemp"), turning ? fmt(S.target) : live ? fmt(S.current) : "--");
-  put($("stateText"), "text", turning ? zoneOf(S.target) : live ? st.text : "");
+  put($("stateText"), "text", turning ? spotName(S.target) : live ? st.text : "");
   put($("stateText"), "class", "state" + (turning ? " heating" : st.cls));
   put($("hubSub"), "text", turning ? "" : live ? hubLine(heating, ready) : "");
   put($("hubPrint"), "hidden", live);
@@ -1360,7 +1581,8 @@ function draw() {
   // Set temperature
   const canT = live && has("target") && S.target != null;
   putDeg($("targetTemp"), canT ? fmt(S.target) : "--", deg());
-  put($("zoneText"), "text", canT ? zoneOf(S.target) : "Target");
+  put($("zoneText"), "text", canT ? spotName(S.target) : "Target");
+  put($("targetBtn"), "@aria-label", canT ? `Set to ${fmt(S.target)} degrees, ${spotName(S.target)}. Open your sweet spot` : "Open your sweet spot");
   const tU = S.target == null ? null : Math.round(toU(S.target));
   put($("minusBtn"), "disabled", !canT || tU <= lo);
   put($("plusBtn"), "disabled", !canT || tU >= hi);
@@ -1370,6 +1592,11 @@ function draw() {
   if (canT) put($("targetSlider"), "@aria-valuetext", `${tU} degrees`);
   if (canT && !dragging) put($("targetSlider"), "value", String(tU)); // never move it under your finger
   drawSteps(canT);
+  // One row under the dial, three uses: your steps; how was it, after a session; your ghost's line, while it's on
+  const ask = askFor(), race = !ask && G.on;
+  drawRate(ask); drawGhostRow(race && live);
+  put($("stepsRow"), "hidden", !!ask || race);
+  drawGlow(); drawGhostKnob(live);
 
   // The dock: heat up; or, while it heats, Stop beside Keep going with the shut-off countdown inside it
   const canH = live && has("heaterOn") && has("heaterOff"), hurry = hurryNow(), timed = hurry !== null, left = timed ? leftNow() : 0;
@@ -1381,6 +1608,9 @@ function draw() {
   put($("heaterBtn"), "class", "btn big heater" + (heating ? " on" : "") + (S.heaterBusy ? " busy" : ""));
   put($("heaterBtn"), "@aria-label", heating ? "Stop heating" : "Start heating");
   put($("heaterBtn"), "disabled", !canH || !!S.heaterBusy);
+  put($("ghostBtn"), "hidden", !live || !canH || heating); put($("ghostBtn"), "class", "btn ghost-btn" + (G.on ? " on" : "")); put($("ghostBtn"), "@aria-pressed", String(G.on));
+  put($("ghostBtn"), "@aria-label", G.on ? "Turn the ghost off" : "Race your ghost");
+  put($("logDot"), "hidden", !careState().due); put($("logBtn"), "@aria-label", careState().due ? "Session log. The checkup says it's probably time to clean" : "Session log");
   put($("heaterNote"), "hidden", !live || canH);
   put($("heaterNote"), "text", "This Crafty's firmware doesn't take heater on and off over Bluetooth. Use its button; everything else here still works.");
   put($("keepBtn"), "hidden", !keep);
@@ -1403,7 +1633,7 @@ function hubLine(heating, ready) {
   if (charger()) return full() ? "Fully charged" : chargeLine() || "Charging";
   if (heating && !ready && !superOn()) return heatUpLine();
   if (ready && LOG.cur) return `${mmss(LOG.cur.on)} this session`;
-  if (!heating) return S.battery != null && S.battery <= 15 ? "Battery is low" : sessionsLeftLine();
+  if (!heating) return S.battery != null && S.battery <= 15 ? "Battery is low" : careState().due ? "Time for a clean?" : sessionsLeftLine();
   return "";
 }
 
@@ -1423,6 +1653,7 @@ function drawSettings(live) {
   put($("alertSwitch"), "checked", S.alertOn);
   put($("warnSwitch"), "checked", S.warnOn);
   put($("tellSwitch"), "checked", S.tellOn);
+  put($("askSwitch2"), "checked", S.askOn);
   put($("soundSwitch"), "checked", S.alertSound); put($("soundSwitch"), "disabled", !can);
   put($("alertTest"), "disabled", !S.alertOn);
   drawAway();
@@ -1717,7 +1948,7 @@ function watchCharge() {
 }
 
 const flip = (key, field) => on => { S[field] = !!on; store.set(KEY[key], on ? "1" : "0"); if (on) unlockSound(); render(); };
-const setAlert = flip("alert", "alertOn"), setSound = flip("sound", "alertSound"), setWarn = flip("warn", "warnOn"), setTell = flip("tell", "tellOn");
+const setAlert = flip("alert", "alertOn"), setSound = flip("sound", "alertSound"), setWarn = flip("warn", "warnOn"), setTell = flip("tell", "tellOn"), setAsk = flip("ask", "askOn");
 const setTouch = flip("touch", "touchSound"), setMotion = flip("motion", "motion");
 const setHaptic = on => { S.haptic = !!on; store.set(KEY.haptic, on ? "1" : "0"); if (on) buzz(20); render(); };
 watchers.push(watchReady, watchShutoff, watchBowl, watchCharge);
@@ -1839,7 +2070,7 @@ const bmMg = (share, prefs) => prefs.thc == null ? null : prefs.fullG * prefs.fi
 // shut-off countdown, and a bowl with too many of them still ends on a tap but teaches nothing.
 //
 // Saved on this phone only, under one key: your THC %, fill and bowl size, the bowl in progress, and the last 30
-// taps. Nothing is sent anywhere. No strain names are kept: the gauge only needs the percentage.
+// taps. Nothing is sent anywhere. Which jar the bowl came from is kept as a number (j); names live in 08r-jars.js only.
 const BG = {
   GAP: 15000,          // readings closer together than this count as watching the whole time
   SLACK: 5, RAN: 8,    // seconds of leeway on the shut-off countdown; shorter unseen runs than RAN aren't filled in
@@ -1887,11 +2118,13 @@ function okBowl(b) {
   const d = b.done && typeof b.done === "object" && isNum(b.done.c, LIM.MIN, LIM.MAX + 5) ? b.done : null;
   return {
     id: b.id, start: b.start, ...heat, m: isNum(b.m, 0.02, 50) ? b.m : 1,
-    atC: isNum(b.atC, LIM.MIN, LIM.MAX + 5) ? b.atC : null, lastOn: isNum(b.lastOn, 0, 1e14) ? b.lastOn : 0, ask: isNum(b.ask, 0, 1e6) ? b.ask : null,
+    atC: isNum(b.atC, LIM.MIN, LIM.MAX + 5) ? b.atC : null, lastOn: isNum(b.lastOn, 0, 1e14) ? b.lastOn : 0, ask: isNum(b.ask, 0, 1e6) ? b.ask : null, j: okTook(b.j),
     done: d && { at: isNum(d.at, 0, 1e14) ? d.at : 0, c: d.c, left: isNum(d.left, 0, 1) ? d.left : null, taught: d.taught === true,
       why: d.why === "short" || d.why === "unseen" ? d.why : "", was: isNum(d.was, 1, 1e5) ? d.was : null, now: isNum(d.now, 1, 1e5) ? d.now : null }
   };
 }
+// What a bowl took from a jar: which jar, how much it should be, and how much there really was to take
+function okTook(x) { return x && typeof x === "object" && isNum(x.id, 1, 1e9) && isNum(x.want, 0, 10) && isNum(x.g, 0, 10) ? { id: x.id, want: x.want, g: x.g, free: x.free === true } : null; }
 function okTaps(a) { return Array.isArray(a) ? a.map(okTap).filter(Boolean).slice(-BM.KEEP) : []; }
 function bowlParse(text) {
   let o; try { o = JSON.parse(text); } catch (e) { return null; }
@@ -1918,7 +2151,7 @@ function bowlParse(text) {
 function bowlLoad() {
   const text = store.get(KEY.bowl);
   const p = text ? bowlParse(text) : null;
-  if (p) B = p;
+  B = p || bowlBlank(); // blank also after the demo, or its pretend bowl would stay
   BL = bmLearn(B.taps);
 }
 // Saved as it changes. While heating that's every few seconds, so closing the app mid-bowl loses almost nothing.
@@ -1953,7 +2186,7 @@ function bowlCredit(secs, c, est) {
 }
 function bowlStart(t) {
   B.seq++;
-  B.bowl = { id: B.seq, start: t, h: {}, secs: 0, est: 0, m: 1, atC: null, lastOn: 0, ask: null, done: null };
+  B.bowl = { id: B.seq, start: t, h: {}, secs: 0, est: 0, m: 1, atC: null, lastOn: 0, ask: null, j: null, done: null };
   B.after = null;
 }
 const bowlSnap = what => ({ what, at: now(), taps: B.taps.slice(), bowl: B.bowl ? JSON.parse(JSON.stringify(B.bowl)) : null });
@@ -2074,6 +2307,7 @@ function bowlUndo() {
     if (B.bowl && u.bowl && B.bowl.id === u.bowl.id) B.bowl.m = u.bowl.m;
   } else {
     const since = u.what === "done" ? B.after : B.bowl && (!u.bowl || B.bowl.id !== u.bowl.id) ? B.bowl : null;
+    if (since && since === B.bowl) jarGive(since.j); // a bowl that never was goes back in its jar
     B.taps = u.taps; B.bowl = u.bowl; B.after = null;
     if (since && since.secs) {
       const into = B.bowl && !B.bowl.done ? B.bowl : (B.after = { h: {}, secs: 0, est: 0 });
@@ -2101,6 +2335,7 @@ function bowlSetThc(raw, quiet) {
     if (!isFinite(v) || v <= 0 || v > 100) { if (!quiet) toast("THC % is the number on the label, like 22."); render(); return; }
     B.prefs.thc = Math.round(v * 100) / 100;
   }
+  jarThc(B.prefs.thc); // the jar in use learns it too
   bowlSave(true); render();
 }
 function bowlSetFill(f) { if (!BM.FILLS.includes(f)) return; B.prefs.fill = f; sound("tap"); bowlSave(true); render(); }
@@ -2130,7 +2365,7 @@ function drawBowl(live) {
   // The strip on the main screen: what's left, one line on when it's done, and the button that makes sense now
   // (Undo takes Bowl's done's place only for the first moments of a new bowl; the Bowl page offers it for longer)
   const auto = B.undo && B.undo.what === "auto", back = B.undo && !ended && !spent && (auto || B.undo.what === "more" || (B.undo.what === "new" && b.secs < BG.UNDO_STRIP)) ? B.undo : null;
-  put($("bowlCard"), "class", "strip" + (ended ? " ended" : spent ? " spent" : heating ? " live" : "") + (ended || spent || back ? " tight" : ""));
+  put($("bowlCard"), "class", "strip" + (ended ? " ended" : spent ? " spent" : heating || some ? " live" : "") + (ended || spent || back ? " tight" : ""));
   put($("bowlPct"), "text", pct);
   put($("cupFill"), "@y", String(n1(4 + 37 * (1 - left)))); // the cup is 37 tall
   put($("cupTick"), "@d", `M0 ${n1(4 + 37 * (1 - tick))}h36`);
@@ -2141,7 +2376,7 @@ function drawBowl(live) {
   else if (e.secs === Infinity) line = brief = `Hardly moves below ${fmt(BM.COOL)}°`;
   else if (heating) { brief = `Done in about ${mmss(Math.ceil(e.secs))}`; line = `${brief} at ${at}`; }
   else if (!some) line = brief = `Fresh bowl: about ${about(e.secs)} at ${at}`;
-  else { brief = `Paused: about ${about(e.secs)} to go`; line = `${brief} at ${at}`; }
+  else { brief = `Paused, about ${about(e.secs)} left`; line = `${brief} at ${at}`; }
   put($("bowlLine"), "text", brief);
   const canDone = some && !ended, canNew = ended || some;
   put($("bowlDoneBtn"), "hidden", !canDone || !!back);
@@ -2381,6 +2616,8 @@ function drawPlans() {
 // ---- The session log ----
 // Every session is written down by itself: when, how long it was hot, the temperature along the way, the settings you
 // used, the battery it took and how it ended. Watching only; nothing here writes to the Crafty. Saved on this phone.
+// Since r26 an entry can also carry your rating (r: 1 Meh, 2 Good, 3 Wow, 0 asked and skipped), the number of the jar it
+// came from (j; names live in 08r-jars.js only) and how a race against a ghost went (gh, see 08p-ghost.js).
 //
 // A session starts when the heater comes on. Heating again within 5 minutes carries the same session on (the Crafty
 // shutting itself off halfway through a bowl shouldn't cut it in two). Under 30 seconds of heat isn't kept.
@@ -2393,8 +2630,10 @@ function okSession(s) {
   const pairs = (a, lo, hi) => (Array.isArray(a) ? a : []).filter(p => Array.isArray(p) && isNum(p[0], 0, 1e6) && isNum(p[1], lo, hi)).map(p => [p[0], p[1]]);
   const n = (x, a, b) => isNum(x, a, b) ? x : null;
   return { id: s.id, at: s.at, end: s.end, on: s.on, tr: pairs(s.tr, 0, 260).slice(0, LG.POINTS), st: pairs(s.st, LIM.MIN - 1, LIM.MAX + 5).slice(0, 60), hu: Array.isArray(s.hu) && s.hu.length === 3 && s.hu.every(x => isNum(x, 0, 3600)) ? s.hu.slice() : null,
-    b0: n(s.b0, 0, 100), b1: n(s.b1, 0, 100), ch: s.ch === true, gap: s.gap === true, bowls: n(s.bowls, 0, 99) || 0, how: ["you", "timer", "button", "lost"].includes(s.how) ? s.how : null, sample: s.sample === true };
+    b0: n(s.b0, 0, 100), b1: n(s.b1, 0, 100), ch: s.ch === true, gap: s.gap === true, bowls: n(s.bowls, 0, 99) || 0, how: ["you", "timer", "button", "lost"].includes(s.how) ? s.how : null, sample: s.sample === true, r: [0, 1, 2, 3].includes(s.r) ? s.r : null, j: n(s.j, 1, 1e9), gh: okRace(s.gh) };
 }
+// A race: which session was the ghost (its start time), when it began, seconds matched and seconds run, and whether the ghost finished
+function okRace(g) { return g && typeof g === "object" && isNum(g.at, 1e11, 1e14) && isNum(g.m, 0, 86400) && isNum(g.n, g.m, 86400) ? { at: g.at, t0: isNum(g.t0, 0, 86400) ? g.t0 : null, m: g.m, n: g.n, over: g.over === true } : null; }
 function logParse(text) {
   let o; try { o = JSON.parse(text); } catch (e) { return null; }
   if (!o || o.v !== 1 || !Array.isArray(o.list)) return null;
@@ -2439,7 +2678,7 @@ function logWatch() {
   let s = LOG.cur;
   if (on && !s) {
     LOG.seq++;
-    s = LOG.cur = { id: LOG.seq, at: t, end: t, on: 0, tr: [], st: [], hu: null, b0: S.battery, b1: S.battery, ch: false, gap: false, bowls: 0, how: null, sample: false, step: LG.SAMPLE, lastAt: t, lastOn: false, offAt: t };
+    s = LOG.cur = { id: LOG.seq, at: t, end: t, on: 0, tr: [], st: [], hu: null, b0: S.battery, b1: S.battery, ch: false, gap: false, bowls: 0, how: null, sample: false, r: null, j: null, gh: null, step: LG.SAMPLE, lastAt: t, lastOn: false, offAt: t };
     logSample(s, t, true);
   }
   // Time since the last look counts as heat if it was on. A long gap (screen off) counts too, up to a limit, and is marked.
@@ -2480,10 +2719,12 @@ function clockText(ms) { const d = new Date(ms); let h24 = false; try { h24 = ne
 // ---- The log page ----
 const rowTitle = s => `${clockText(s.at)}, ${minsText(s.on)}`;
 let logTop = null; // the newest row's title
+let logEdits = 0;  // goes up when a rating or a jar name changes, so the rows are written again
 function drawLog() {
   // Rebuilt only when what's on it changes shape. A session still running ticks along in its own line, so the row under
   // your finger is never swapped out mid-tap.
-  const all = logAll(), key = [all.length, all[0] && all[0].id, logShown, S.unit, S.look, dayKey(now())].join("|");
+  drawTiles();
+  const all = logAll(), key = [all.length, all[0] && all[0].id, logShown, S.unit, S.look, dayKey(now()), logEdits].join("|");
   if (key === logKey) { if (LOG.cur && all[0] === LOG.cur && logTop) put(logTop, "text", rowTitle(all[0])); return; }
   logKey = key;
   put($("logEmpty"), "hidden", !!all.length); put($("logFull"), "hidden", !all.length);
@@ -2506,7 +2747,7 @@ function drawLog() {
     drawPrint(svgEl("svg", { class: "print", viewBox: "0 0 200 200", "aria-hidden": "true" }, b), s, 44);
     const txt = make("div", { class: "row-text" }, null, b), temps = tempsText(s);
     const title = make("b", {}, rowTitle(s), txt); if (s === all[0]) logTop = title;
-    make("span", {}, [s.sample ? "Sample" : "", temps, s.bowls ? `${s.bowls} bowl${s.bowls === 1 ? "" : "s"}` : ""].filter(Boolean).join(" · "), txt);
+    make("span", {}, [s.sample ? "Sample" : "", RATE_NAME[s.r] || "", temps, s.bowls ? `${s.bowls} bowl${s.bowls === 1 ? "" : "s"}` : "", jarName(s.j)].filter(Boolean).join(" · "), txt);
     svgEl("use", { href: "#i-next" }, svgEl("svg", { class: "ico" }, b));
     b.addEventListener("click", () => openSession(s.id));
   }
@@ -2536,14 +2777,14 @@ function drawDays(all) {
 function logClear() {
   const was = JSON.stringify(LOG); LOG.list = []; if (LOG.cur && !LOG.cur.lastOn) LOG.cur = null;
   logSave(true); logKey = ""; render();
-  toast("Cleared the log.", 10000, "", { label: "Undo", run: () => { const o = logParse(was); if (o) { LOG.list = o.list; if (!LOG.cur) LOG.cur = o.cur; } logSave(true); logKey = ""; render(); } });
+  toast("Cleared the log. The checkup keeps its own numbers.", 10000, "", { label: "Undo", run: () => { const o = logParse(was); if (o) { LOG.list = o.list; if (!LOG.cur) LOG.cur = o.cur; } logSave(true); logKey = ""; render(); } });
 }
 
 // ---- One session ----
 function openSession(id) { logOpenId = id; openSheet("sessionSheet"); }
 function drawSession() {
   const s = logFind(logOpenId); if (!s) return;
-  const key = [s.id, Math.floor(s.on / 5), S.unit, S.look].join("|"); if (drawSession.key === key) return; drawSession.key = key;
+  const key = [s.id, Math.floor(s.on / 5), S.unit, S.look, logEdits, G.on, G.pick].join("|"); if (drawSession.key === key) return; drawSession.key = key;
   put($("sessionTitle"), "text", `${dayName(s.at)}, ${clockText(s.at)}`);
   drawPrint($("sessionPrint"), s, 120);
   put($("sessionLine"), "text", `${minsText(s.on)} of heat${s.st.length ? ", " + tempsText(s) : ""}`);
@@ -2554,9 +2795,13 @@ function drawSession() {
   if (s.tr.length) fact("Hottest", fmt(topHot(s)) + "°");
   if (s.bowls) fact("Bowls finished", String(s.bowls));
   if (!s.ch && s.b0 != null && s.b1 != null) fact("Battery", `${s.b0}% to ${s.b1}%`); else if (s.ch) fact("Battery", "On the charger");
+  if (jarName(s.j)) fact("Jar", jarName(s.j));
+  if (s.gh && s.gh.n >= 30) fact("Matched its ghost", raceText(s.gh));
   if (s.how) fact("Ended", HOW[s.how]);
   if (s.gap) fact("Note", "Part of it ran with the screen off");
   put($("sessionRepeat"), "disabled", !s.st.length);
+  drawRateSeg($("sessionRate"), s);
+  drawGhostPick(s);
 }
 // Temperature over the session: a line in heat colors, the settings as a thin stair behind it
 function drawTrace(svg, s) {
@@ -2591,6 +2836,7 @@ function sessionDelete() {
   const s = logFind(logOpenId); if (!s) return;
   const cur = LOG.cur === s; if (cur && s.lastOn) { toast("This one is still running. Stop heating first.", 4000); return; }
   if (cur) LOG.cur = null; else LOG.list = LOG.list.filter(x => x !== s);
+  careDrop(s.at);
   logSave(true); logKey = ""; closeSheet("sessionSheet"); render();
   toast("Deleted that session.", 8000, "", { label: "Undo", run: () => { const { step, lastAt, lastOn, offAt, ...k } = s; LOG.list = [...LOG.list, k].sort((a, b) => a.at - b.at); logSave(true); logKey = ""; render(); } });
 }
@@ -2676,9 +2922,9 @@ function drawGlance(live = liveNow()) {
   if (hurry !== null) parts.push(`${mmss(Math.ceil(leftNow()))} to shut-off`);
   if (e) parts.push(e.done ? "Bowl looks done" : `${Math.round(e.left * 100)}% THC left`);
   put($("glanceLine"), "text", parts.join(" · "));
-  const up = heating ? nextRung() : null;
+  const chase = heating ? ghostAsks() : null, up = chase != null ? chase : heating ? nextRung() : null;
   put($("glanceStep"), "hidden", up == null);
-  if (up != null) put($("glanceStep"), "text", `Up to ${fmt(up)}°`);
+  if (up != null) put($("glanceStep"), "text", chase != null ? `Ghost is at ${fmt(up)}°` : `Up to ${fmt(up)}°`);
   put($("glanceKeep"), "hidden", hurry === null || !has("target"));
   put($("glanceKeep"), "text", S.keepBusy ? "Restarting…" : "Keep going");
   put($("glanceKeep"), "disabled", S.keepBusy);
@@ -2782,7 +3028,7 @@ function lockTrack() {
 }
 const LOCK_ACTIONS = {
   previoustrack: () => keepGoing(),
-  nexttrack: () => { const up = nextRung(); if (up != null) stepTo(up); },
+  nexttrack: () => { const up = ghostAsks() ?? nextRung(); if (up != null) stepTo(up); }, // to the ghost first, if one is waiting for you
   pause: () => { if (heaterOn()) toggleHeater(); },
   stop: () => { if (heaterOn()) toggleHeater(); },
   play: () => { lockStart(); if (heaterOn()) keepGoing(); } // after a call or a headset paused the track. Never starts the heater
@@ -2884,23 +3130,34 @@ function demoCrafty() {
 // A few sessions for the demo's log, each marked Sample
 function demoLog() {
   const L = logBlank(), day = 86400000, t = new Date(now()); t.setHours(0, 0, 0, 0);
-  const plan = [[0, 9.4, [185, 193], 8, 11], [1, 21.1, [182, 193, 204], 12, 17], [1, 18.6, [185], 6, 8], [3, 20.7, [171, 185, 196], 11, 15], [4, 22.2, [193], 7, 10], [6, 19.9, [185, 204], 9, 12], [8, 21.5, [177, 190, 202], 13, 18], [9, 17.8, [185], 5, 7], [11, 20.3, [182, 196], 10, 13]];
-  plan.reverse().forEach(([d, h, st, mins, used], i) => {
+  // [days ago, hour, settings, minutes, battery used, rating, jar]. The 4-minute one is the ghost: its steps come quickly enough to watch
+  const plan = [[0, 9.4, [185, 193], 8, 11, 2, 1], [1, 21.1, [182, 193, 204], 4, 6, 3, 1], [1, 18.6, [185], 6, 8, null, 2], [3, 20.7, [171, 185, 196], 11, 15, 2, 1], [4, 22.2, [193], 7, 10, 3, 3], [6, 19.9, [185, 204], 9, 12, 1, 2], [8, 21.5, [177, 190, 202], 13, 18, 2, 1], [9, 17.8, [205], 5, 7, 1, 2], [11, 20.3, [182, 192], 10, 13, 3, 1]];
+  plan.reverse().forEach(([d, h, st, mins, used, r, j], i) => {
     const p = samplePrint(st, mins, i + 3), at = t.getTime() - d * day + h * 3600000; if (at > now() - 3600000) return;
-    L.seq++; L.list.push({ id: L.seq, at, end: at + mins * 60000, on: mins * 60, tr: p.tr.filter((x, j) => j % 2 === 0), st: st.map((c, j) => [Math.round(mins * 60 * j / st.length), c]), hu: [24, st[0], 58 + i], b0: 90 - i, b1: 90 - i - used, ch: false, gap: false, bowls: 1, how: i % 3 === 1 ? "timer" : "you", sample: true });
+    L.seq++; L.list.push({ id: L.seq, at, end: at + mins * 60000, on: mins * 60, tr: p.tr.filter((x, j) => j % 2 === 0), st: st.map((c, j) => [Math.round(mins * 60 * j / st.length), c]), hu: [24, st[0], 58 + i], b0: 90 - i, b1: 90 - i - used, ch: false, gap: false, bowls: 1, how: i % 3 === 1 ? "timer" : "you", sample: true, r, j, gh: null });
   });
   return L;
+}
+// Made-up jars, and ten weeks of made-up sessions for the checkup: a battery slowly tiring, and a cleaning that's due
+function demoJars() {
+  return { v: 1, seq: 4, cur: 1, old: true, list: [["Velvet Moose", 21, 2.4, 3.5, 5], ["Porch Light", 17.5, 0.9, 7, 24], ["Sunday Nap", 26, 13.1, 14, 4], ["Grandpa's Slippers", null, null, null, 2]].map(([name, thc, left, full, n], i) => ({ id: i + 1, name, thc, left, full, n })) };
+}
+function demoCare() {
+  const day = 86400000, rows = [], end = now() - 12 * day; let r = 5; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647 - 0.5;
+  for (let i = 0; i < 44; i++) { const k = i / 43; rows.push([Math.round(end - (58 - 58 * k) * day + rnd() * day / 3), 480, Math.round(58 + 5 * k + rnd() * 9), 85, Math.round(84 - 5 * k + rnd() * 11)]); }
+  return { v: 1, rows, cleans: [Math.round(end - 38 * day), Math.round(end - 20 * day)], every: 25, later: 0 };
 }
 function wipeLive() { // nothing read from one Crafty may be shown for the other
   Object.assign(S, { current: null, target: null, boost: null, battery: null, led: null, project: 0, status2: null, power: 0, battReg: null, battReg2: 0, seen: {}, everConnected: false, offWant: null });
 }
-function reloadLearned() { bowlLoad(); logLoad(); battLoad(); logKey = ""; hubKey = ""; }
+function reloadLearned() { jarLoad(); bowlLoad(); logLoad(); battLoad(); careLoad(); ghostLoad(); logEdits++; logKey = ""; hubKey = ""; oldMemo = null; }
 async function startDemo() {
   if (S.connected || S.connecting || S.demo) return;
   stopReconnect(); hideToast();
   if (bowlDirty) bowlSave(true);
   forgetQuietly(); wipeLive(); scratch = {}; S.demo = true;
-  store.set(KEY.log, JSON.stringify(demoLog())); reloadLearned();
+  store.set(KEY.jars, JSON.stringify(demoJars())); store.set(KEY.bowl, JSON.stringify({ ...bowlBlank(), prefs: { thc: 21, fill: 1, fullG: BM.FULL_G } }));
+  store.set(KEY.log, JSON.stringify(demoLog())); store.set(KEY.care, JSON.stringify(demoCare())); reloadLearned();
   unlockSound(); adopt(demoCrafty());
   if (await connect()) { sound("hello"); toast("This is a pretend Crafty. Tap Heat to try a session.", 5000); } else leaveDemo();
 }
@@ -2914,7 +3171,9 @@ function leaveDemo() {
 // A backup is one small file, made and read on this phone. A file is checked piece by piece with the same rules used
 // when the app opens; nothing in it is trusted, and restoring can be undone.
 const BACKUP_KEYS = Object.keys(KEY).filter(k => k !== "device"); // which Crafty Chrome knows only means something on this phone
-const BACKUP_CHECK = { bowl: bowlParse, log: logParse, plans: planParse, unit: v => v === "F" || v === "C", look: v => !!LOOKS[v], voice: v => !!VOICES[v], vol: v => v !== "" && isFinite(+v), batt: v => { try { return JSON.parse(v).v === 1; } catch (e) { return false; } } };
+const BACKUP_CHECK = { bowl: bowlParse, log: logParse, plans: planParse, jars: jarsParse, care: careParse, ghost: v => /^\d{12,14}$/.test(v), unit: v => v === "F" || v === "C", look: v => !!LOOKS[v], voice: v => !!VOICES[v], vol: v => v !== "" && isFinite(+v), batt: v => { try { return JSON.parse(v).v === 1; } catch (e) { return false; } } };
+// A backup made before r26 knows nothing of these, so restoring one leaves what the phone has of them alone
+const SINCE_26 = ["ask", "ghost", "care", "jars"];
 let restoreData = null;
 const snapshot = () => { const d = {}; for (const k of BACKUP_KEYS) { const v = store.get(KEY[k]); if (v != null) d[k] = v; } return d; };
 function backupSave() {
@@ -2928,7 +3187,7 @@ function backupParse(text) {
   if (!o || o.app !== "crafty-remote" || !o.data || typeof o.data !== "object") return null;
   const data = {};
   for (const k of BACKUP_KEYS) { const v = o.data[k]; if (typeof v !== "string" || v.length > 3e6) continue; const ok = BACKUP_CHECK[k] || (x => x === "0" || x === "1"); let good = false; try { good = !!ok(v); } catch (e) {} if (good) data[k] = v; }
-  return Object.keys(data).length ? { at: isNum(o.at, 1e11, 1e14) ? o.at : null, data } : null;
+  return Object.keys(data).length ? { at: isNum(o.at, 1e11, 1e14) ? o.at : null, data, keep: SINCE_26.filter(k => +String(o.build).replace(/^r/, "") < 26 && data[k] == null) } : null;
 }
 async function backupPick(file) {
   if (!file) return;
@@ -2940,12 +3199,12 @@ async function backupPick(file) {
   put($("restoreAsk"), "hidden", false);
 }
 function restoreEnd() { restoreData = null; put($("restoreAsk"), "hidden", true); $("restoreFile").value = ""; }
-function writeAll(data) { let ok = true; for (const k of BACKUP_KEYS) { if (data[k] != null) ok = store.set(KEY[k], data[k]) && ok; else store.del(KEY[k]); } loadChoices(); planLoad(); reloadLearned(); applyLook(); return ok; }
+function writeAll(data, keep = []) { let ok = true; for (const k of BACKUP_KEYS) { if (keep.includes(k)) continue; if (data[k] != null) ok = store.set(KEY[k], data[k]) && ok; else store.del(KEY[k]); } loadChoices(); planLoad(); reloadLearned(); applyLook(); return ok; }
 function restoreGo() {
   if (!restoreData) return;
   if (liveNow() && heaterOn()) { toast("Stop heating first, so the session in progress isn't lost.", 4000); return; }
   if (bowlDirty) bowlSave(true); logSave(true);
-  const was = snapshot(), ok = writeAll(restoreData.data); restoreEnd(); render();
+  const was = snapshot(), ok = writeAll(restoreData.data, restoreData.keep); restoreEnd(); render();
   if (!ok) { writeAll(was); render(); fail("There wasn't room to restore it, so nothing was changed."); return; }
   toast("Restored.", 10000, "", { label: "Undo", run: () => { writeAll(was); render(); } });
 }
@@ -2992,7 +3251,7 @@ function vaporPaint(x, size, t, level, color) {
 }
 function vaporFrame(ts) {
   if (!VP.on) return;
-  const covered = SHEETS.some(id => !$(id).hidden && id !== "stepsSheet" && id !== "bowlSheet");
+  const covered = SHEETS.some(id => !$(id).hidden && !HALF.includes(id));
   const want = vaporLevel();
   if (document.visibilityState !== "visible" || calm() || (want === 0 && VP.level < 0.02)) { VP.on = false; if (VP.x) VP.x.clearRect(0, 0, 132, 132); return; } // stops the loop; vaporKick starts it again
   if (ts - VP.last >= 48 && !covered) {
@@ -3007,6 +3266,643 @@ function vaporKick() {
   VP.on = true; VP.last = 0; raf(vaporFrame);
 }
 watchers.push(vaporKick);
+// ---- Ratings and the sweet spot ----
+// One tap after a session says how it was: Meh, Good or Wow. From those taps the app works out which temperatures you
+// like best, and the dial glows there. It only ever points; the temperature changes on a tap like everywhere else.
+//
+// How it's worked out, all of it an estimate from your own taps:
+//   - What counts is the time at each SETTING once the Crafty was hot, not the chamber's reading, which sags with
+//     every draw and would put the spot a few degrees too low.
+//   - A session's rating is shared out over its settings by time, and spreads a few degrees either way (SPREAD).
+//   - Newer sessions count a little more (AGE), and few ratings are held back toward "don't know" (HOLD).
+//   - Nothing is claimed before NEED rated sessions.
+const SW = { LO: 150, HI: 210, SPREAD: 2.6, AGE: 0.97, HOLD: 0.6, NEED: 3, SURE: 10, KEEP: 80, EDGE: 0.8, LEAST: 0.12, ASK_FOR: 1800000, ASK_MIN: 60, WORTH: [0, -1, 0.6, 1] };
+const RATE_NAME = { 1: "Meh", 2: "Good", 3: "Wow" };
+
+// A session as heat time: pauses cut out, second 0 is when it first reached its temperature (or `from`, in seconds of
+// heat). st: which setting from when on. tr: what the chamber did. dur: how long it stayed hot after second 0.
+function heatLine(s, from = null) {
+  const tr = s.tr, end = Math.max(tr.length ? tr[tr.length - 1][0] : 0, (s.end - s.at) / 1000), cuts = [];
+  // The heater was off for (end - on) seconds in all. Those are the longest silences in the readings.
+  let off = Math.max(0, end - s.on);
+  if (off > 15) for (const [at, len] of tr.slice(1).map((p, i) => [tr[i][0], p[0] - tr[i][0]]).sort((a, b) => b[1] - a[1])) { if (off < 5 || len < 10) break; cuts.push([at, Math.min(off, len)]); off -= Math.min(off, len); }
+  const on = t => t - cuts.reduce((a, [at, len]) => a + clamp(t - at, 0, len), 0);
+  let t0 = from;
+  if (t0 == null) { const hot = s.st.length ? tr.find(p => p[1] >= s.st[0][1] - 2) : null; t0 = on(s.hu ? s.hu[2] : hot ? hot[0] : 0); }
+  const dur = Math.max(0, on(end) - t0), st = [];
+  for (const [t, c] of s.st) { const x = Math.max(0, on(t) - t0), last = st[st.length - 1]; if (last && x <= last[0]) last[1] = c; else if (!last || !same(last[1], c)) st.push([last ? x : 0, c]); }
+  while (st.length > 1 && st[st.length - 1][0] >= dur) st.pop();
+  return { dur, st, tr: tr.map(p => [on(p[0]) - t0, p[1]]).filter(p => p[0] >= 0) };
+}
+const settingAt = (line, p) => { let c = line.st.length ? line.st[0][1] : null; for (const [t, x] of line.st) if (t <= p) c = x; return c; };
+
+// ---- The map ----
+const rated = (all = logAll()) => all.filter(s => s.r > 0);
+// like[i] is how much you like SW.LO + i °C, from -1 to 1. Newest session first in, so AGE counts back from it.
+function sweetMap(list) {
+  const N = SW.HI - SW.LO + 1, num = new Array(N).fill(0), den = new Array(N).fill(0); let n = 0;
+  for (const s of list) {
+    if (!(s.r > 0) || n >= SW.KEEP) continue;
+    const L = heatLine(s), w = Math.pow(SW.AGE, n); if (L.dur < 20 || !L.st.length) continue;
+    n++;
+    L.st.forEach(([t, c], i) => {
+      if (c < SW.LO - 5) return;
+      const share = ((i + 1 < L.st.length ? L.st[i + 1][0] : L.dur) - t) / L.dur;
+      for (let k = 0; k < N; k++) { const d = (SW.LO + k - c) / SW.SPREAD, m = w * share * Math.exp(-d * d / 2); num[k] += m * SW.WORTH[s.r]; den[k] += m; }
+    });
+  }
+  const like = num.map((x, k) => x / (den[k] + SW.HOLD)), top = Math.max(...like), at = like.indexOf(top);
+  const out = { n, like, top, peak: null, lo: null, hi: null };
+  if (n < SW.NEED || top < SW.LEAST) return out;
+  let a = at, b = at; while (a > 0 && like[a - 1] >= SW.EDGE * top) a--; while (b < N - 1 && like[b + 1] >= SW.EDGE * top) b++;
+  // Between whole °C, so a favorite like 365 °F isn't rounded away: the balance point of the top of the hill
+  let sum = 0, mid = 0; for (let k = a; k <= b; k++) { const w = like[k] - SW.EDGE * top * 0.98; sum += w; mid += w * (SW.LO + k); }
+  return { ...out, peak: snapC(mid / sum), lo: SW.LO + a, hi: SW.LO + b };
+}
+let sweetMemo = { key: null, map: null };
+function sweet() {
+  const all = logAll(), key = S.unit + logEdits + "|" + all.length + "|" + (all[0] ? all[0].at : 0) + (LOG.cur && LOG.cur.r ? "|" + Math.floor(LOG.cur.on / 30) : "");
+  if (sweetMemo.key !== key) sweetMemo = { key, map: sweetMap(all) };
+  return sweetMemo.map;
+}
+const inSweet = c => { const m = sweet(); return m.peak != null && c != null && Math.round(toU(c)) >= Math.round(toU(m.lo)) && Math.round(toU(c)) <= Math.round(toU(m.hi)); };
+const spotName = c => inSweet(c) ? "Sweet spot" : zoneOf(c);
+const rangeText = m => { const a = fmt(m.lo), b = fmt(m.hi); return a === b ? `${a}°` : `${a}° to ${b}°`; };
+
+// ---- Rating ----
+// The session the main screen asks about: the last one, once the heater is off, for half an hour, until you answer,
+// tap the X or heat up again.
+function askFor() {
+  if (!S.askOn || !liveNow() || heaterOn() || S.heaterBusy) return null;
+  const s = LOG.cur || LOG.list[LOG.list.length - 1];
+  return s && s.r == null && s.on >= SW.ASK_MIN && now() - s.end < SW.ASK_FOR && now() >= s.end && topHot(s) >= SW.LO ? s : null;
+}
+const needText = n => `${n} more session${n === 1 ? "" : "s"}`;
+function rate(s, r) {
+  const was = s.r, before = sweet();
+  s.r = was === r ? 0 : r; logEdits++; logSave(true);
+  const m = sweet(), n = m.n, back = { label: "Undo", run: () => { s.r = was; logEdits++; logSave(true); render(); } };
+  sound(s.r ? "rate" + s.r : "tap");
+  render();
+  if (!s.r) return;
+  const ghost = s.r === 3 && !G.pick && ghostOk(s) && !logAll().some(x => x !== s && x.r === 3 && x.at > s.at); // see ghostSession()
+  let msg;
+  if (n < SW.NEED) msg = `Saved. Rate ${needText(SW.NEED - n)} and your dial starts to glow.`;
+  else if (before.peak == null && m.peak != null) msg = `Your dial glows now: ${rangeText(m)} is your sweet spot so far.`;
+  else if (m.peak == null) msg = "Saved. No sweet spot yet: nothing has come out better than Meh.";
+  else if (!same(before.peak, m.peak)) msg = `Your sweet spot moved to ${fmt(m.peak)}°.`;
+  else msg = `Saved. Your sweet spot stays at ${fmt(m.peak)}°.`;
+  toast(msg + (ghost ? " It's the ghost for your next session." : ""), 6000, "", back);
+}
+function rateSkip() { const s = askFor(); if (!s) return; s.r = 0; logSave(true); sound("tap"); render(); }
+// Three buttons, the same everywhere a session can be rated
+function rateButtons(box, get) {
+  for (const r of [1, 2, 3]) make("button", { class: "seg-btn", "data-r": r }, RATE_NAME[r], box).addEventListener("click", () => { const s = get(); if (s) rate(s, r); });
+}
+function drawRateSeg(box, s) {
+  if (!box.firstChild) rateButtons(box, () => logFind(logOpenId));
+  for (const b of box.children) { const on = s.r === +b.getAttribute("data-r"); put(b, "@class", "seg-btn" + (on ? " on" : "")); put(b, "@aria-pressed", String(on)); }
+}
+
+// ---- The glow on the dial ----
+// The metal of the ring takes on its heat color where you like it, the way real heat leaves color on titanium. A small
+// pip marks the best spot. Drawn once per change, never while the dial turns.
+let glowKey = "";
+function drawGlow() {
+  const m = sweet(), key = m.peak == null ? "" : S.look + S.unit + m.like.map(x => Math.round(x * 50)).join();
+  if (key === glowKey) return; glowKey = key;
+  const g = $("dialGlow"); clear(g); if (m.peak == null) return;
+  for (const [w, k] of [[27, 0.2], [12.5, 0.95]]) for (let i = 0; i < m.like.length; i++) {
+    const x = clamp(m.like[i] / m.top, 0, 1), c = SW.LO + i, a = x < 0.3 ? 0 : Math.pow((x - 0.3) / 0.7, 1.2) * k; if (a < 0.02) continue;
+    svgEl("path", { d: arcPath(dialAngle(Math.max(c - 0.5, LIM.MIN)), dialAngle(Math.min(c + 0.5, LIM.MAX)) + 0.12, 169), stroke: heatColor(c), "stroke-width": w, opacity: Math.round(a * 100) / 100, fill: "none" }, g);
+  }
+  const [x, y] = polar(dialAngle(m.peak), 169); svgEl("circle", { cx: n1(x), cy: n1(y), r: 3.4, class: "glow-pip" }, g);
+}
+
+// ---- The rating row, in the place of the steps ----
+function drawRate(s) {
+  put($("rateRow"), "hidden", !s); if (!s) return;
+  const box = $("rateBtns"); if (!box.firstChild) rateButtons(box, askFor);
+}
+
+// ---- The page ----
+function goSweet() { const m = sweet(); if (m.peak == null || !canTurn()) return; closeSheet("sweetSheet"); sound("sweet", m.peak); setTarget(m.peak, 0); }
+let sweetKey = "";
+function drawSweet() {
+  const all = logAll(), m = sweet(), live = canTurn(), here = live && m.peak != null && same(S.target, m.peak);
+  const list = all.filter(s => !(s.r > 0) && s.on >= SW.ASK_MIN && !(s === LOG.cur && s.lastOn)).slice(0, 5);
+  put($("sweetGo"), "hidden", m.peak == null || !live); put($("sweetGo"), "disabled", here);
+  put($("sweetGo"), "text", here ? "You're set to it" : m.peak != null ? `Set it to ${fmt(m.peak)}°` : "--");
+  put($("askSwitch"), "checked", S.askOn);
+  const key = [S.unit, S.look, logEdits, m.n, list.map(s => s.at).join(), dayKey(now()), Math.round(m.top * 100)].join("|"); if (key === sweetKey) return; sweetKey = key;
+  const left = SW.NEED - m.n;
+  put($("sweetHead"), "text", m.peak != null ? `You like ${fmt(m.peak)}° best` : left > 0 ? `Rate ${left === SW.NEED ? "3 sessions" : needText(left)} to find it` : "Nothing stands out yet");
+  put($("sweetSub"), "text", m.peak != null ? `Your sweet spot runs from ${rangeText(m)}, and the dial glows there. ${m.n < SW.SURE ? `An early estimate, from ${m.n} rated sessions.` : `An estimate from your last ${m.n} rated sessions.`}`
+    : left > 0 ? "After a session, tap Meh, Good or Wow under the dial. Then the dial starts to glow where you like it best." : "So far no temperature has come out better than Meh. Try one you haven't used and rate it.");
+  put($("sweetChart"), "hidden", !m.n); if (m.n) drawSweetChart($("sweetChart"), m);
+  put($("sweetTodo"), "hidden", !list.length);
+  const box = $("sweetList"); clear(box);
+  for (const s of list) {
+    const row = make("div", { class: "row rate-item" }, null, box), txt = make("div", { class: "row-text" }, null, row);
+    make("span", { class: "row-title" }, `${dayName(s.at)}, ${clockText(s.at)}`, txt); make("span", { class: "row-sub" }, [minsText(s.on), tempsText(s)].filter(Boolean).join(" · "), txt);
+    rateButtons(make("div", { class: "seg", role: "group", "aria-label": "How was it?" }, null, row), () => s);
+  }
+}
+// One bar per °C: up in heat colors for what you like, down in grey for what you don't
+function drawSweetChart(svg, m) {
+  const W = 340, H = 150, L = 6, R = W - 6, top = 26, base = 104, lo = 160, hi = SW.HI, big = Math.max(m.top, 0.25); clear(svg); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const X = c => L + (R - L) * (c - lo) / (hi - lo), w = (R - L) / (hi - lo);
+  for (let c = lo; c <= hi; c++) {
+    const v = m.like[c - SW.LO], h = v > 0 ? (base - top) * clamp(v / big, 0, 1) : 24 * clamp(-v / 0.6, 0, 1); if (h < 1) continue;
+    svgEl("rect", { x: n1(X(c) - w / 2 + 0.8), y: n1(v > 0 ? base - h : base + 1.5), width: n1(w - 1.6), height: n1(h), rx: 2, fill: v > 0 ? heatColor(c) : "var(--line)" }, svg);
+  }
+  svgEl("path", { class: "axis-line", d: `M0 ${base}H${W}` }, svg);
+  const F = S.unit === "F"; for (let u = F ? 330 : 165; u <= (F ? 410 : 205); u += F ? 20 : 10) svgEl("text", { class: "axis", x: n1(clamp(X(fromU(u)), 14, W - 14)), y: H - 4, "text-anchor": "middle" }, svg, `${u}°`);
+  if (m.peak != null) svgEl("text", { class: "axis now-day", x: n1(clamp(X(m.peak), 18, W - 18)), y: top - 9, "text-anchor": "middle" }, svg, `${fmt(m.peak)}°`);
+  svg.setAttribute("aria-label", m.peak != null ? `How much you like each temperature. Best at ${fmt(m.peak)} degrees, good from ${fmt(m.lo)} to ${fmt(m.hi)}.` : "How much you like each temperature so far. Nothing stands out yet.");
+}
+// The three doors at the top of the log
+function drawTiles() {
+  const m = sweet(), g = ghostSession(), c = careState();
+  put($("sweetTileVal"), "text", m.peak != null ? fmt(m.peak) + "°" : m.n < SW.NEED ? `${m.n} of ${SW.NEED}` : "Not yet");
+  put($("sweetTileSub"), "text", m.peak == null && m.n < SW.NEED ? "rated for your sweet spot" : "your sweet spot");
+  put($("ghostTileVal"), "text", g ? shortDay(g.at) : "None yet"); put($("ghostTileSub"), "text", g ? "is your ghost" : "your ghost");
+  put($("careTileVal"), "text", c.due ? "Clean it?" : c.watch ? "Look" : c.learning ? "Learning" : "Good"); put($("careTileSub"), "text", "Crafty checkup");
+  put($("careTile"), "class", "tile" + (c.due || c.watch ? " note" : ""));
+}
+const shortDay = ms => { const d = dayName(ms); return /,/.test(d) ? d.split(", ")[1] : d; };
+// ---- Ghost session ----
+// Race your own best session. A pale marker on the dial sits where that session was at this same moment, the row under
+// the dial shows its line with yours on top, and one button takes you to its temperature when it moves. It never moves
+// yours: every change is your own tap.
+//
+// The clock is heat time: it starts for both when the Crafty first reaches its temperature, and stands still while the
+// heater is off. The score is the share of that time your setting was the same as the ghost's, to the degree. That is
+// measured, not estimated.
+// The ghost is the newest session you rated Wow, or the newest Good if there's no Wow, or one you picked by hand.
+const GH = { SHORT: 60, SCORE: 30, SOON: 20, PICKS: 6 };
+const G = { on: false, pick: null, race: null, seen: null, want: null, hot: false }; // race: which running session (its start) this ghost is in
+function ghostLoad() { const v = +(store.get(KEY.ghost) || 0); G.pick = isNum(v, 1e11, 1e14) ? v : null; const c = LOG.cur; G.on = !!(c && c.gh && !c.gh.over); G.race = G.on ? c.at : null; G.seen = null; G.want = null; G.hot = false; }
+const ghostOk = s => !!s && s.st.length > 0 && heatLine(s).dur >= GH.SHORT;
+const byStart = at => logAll().find(s => s.at === at) || null;
+function ghostSession() {
+  const c = LOG.cur && LOG.cur.gh && G.on ? byStart(LOG.cur.gh.at) : null; if (c) return c; // no swapping ghosts in the middle of a race
+  const all = logAll().filter(s => s !== LOG.cur), picked = G.pick && all.find(s => s.at === G.pick);
+  return (ghostOk(picked) && picked) || all.find(s => s.r === 3 && ghostOk(s)) || all.find(s => s.r === 2 && ghostOk(s)) || null;
+}
+let ghostMemo = { at: null, line: null };
+function ghostLine() { const g = ghostSession(); if (!g) return null; if (ghostMemo.at !== g.at || ghostMemo.on !== g.on) ghostMemo = { at: g.at, on: g.on, line: heatLine(g) }; return ghostMemo.line; }
+
+// Where the race stands: p is the second of the race, want the ghost's setting now, next its next change
+function ghostNow() {
+  const line = G.on ? ghostLine() : null; if (!line) return null;
+  const c = LOG.cur, h = c && c.gh, p = h && h.t0 != null ? c.on - h.t0 : null, at = p == null ? 0 : p;
+  const nx = line.st.find(([t]) => t > at);
+  return { line, p, want: settingAt(line, at), next: nx && p != null ? { in: nx[0] - at, c: nx[1] } : null, left: line.dur - at, h };
+}
+const raceText = h => h.n > 0 ? `${Math.round(100 * h.m / h.n)}%` : "--";
+function ghostStart(on) {
+  G.on = !!on && !!ghostSession(); G.race = null; G.seen = null; G.want = null; G.hot = false;
+  if (LOG.cur) { if (!(LOG.cur.gh && LOG.cur.gh.n >= GH.SCORE && !on)) LOG.cur.gh = null; else LOG.cur.gh.over = true; }
+}
+function ghostToggle() {
+  if (!G.on && !ghostSession()) { openSheet("ghostSheet"); return; }
+  ghostStart(!G.on); sound(G.on ? "ghost" : "tap", (ghostNow() || {}).want || undefined); render();
+  if (G.on) toast(`Your ghost is on: ${shortDay(ghostSession().at)}, ${minsText(ghostLine().dur)}. It starts when your Crafty is ready.`, 5000);
+}
+function ghostGo() { const g = ghostNow(); if (g && g.want != null) stepTo(snapC(g.want)); }
+// What the ghost is waiting for you to do, if anything: its setting, when yours is another one
+function ghostAsks() { const g = ghostNow(); return g && g.want != null && S.target != null && !same(S.target, g.want) ? snapC(g.want) : null; }
+
+// Runs on every reading, after the log has added up the heat (a watcher), so it keeps going in the background
+function ghostWatch() {
+  if (!G.on || !liveNow() || !S.seen.project) return;
+  const c = LOG.cur, on = heaterOn();
+  if (G.race && (!c || c.at !== G.race)) { ghostStart(false); return; } // that session is over
+  const line = ghostLine(); if (!line) { ghostStart(false); return; }
+  if (!on) {
+    if (G.hot) { G.hot = false; const h = c && c.gh; if (h && h.n >= GH.SCORE) toast(`You matched your ghost ${raceText(h)} of the way.`, 6000); }
+    return;
+  }
+  if (!c) return;
+  if (!c.gh) c.gh = { at: ghostSession().at, t0: null, m: 0, n: 0, over: false };
+  const h = c.gh; G.race = c.at; G.hot = true;
+  if (h.t0 == null) { if (!readyNow()) return; h.t0 = c.on; G.seen = c.on; G.want = settingAt(line, 0); return; }
+  if (G.seen == null) { G.seen = c.on; G.want = settingAt(line, c.on - h.t0); } // the app was closed and opened again
+  // Time since the last look, a second or so at a time, so a long gap is scored against every part of the ghost it covers
+  const mine = boostOn() ? aimC() : S.target, stop = Math.min(c.on - h.t0, line.dur);
+  for (let p = G.seen - h.t0; p < stop; ) { const d = Math.min(2, stop - p); h.n += d; if (same(mine, settingAt(line, p + d / 2))) h.m += d; p += d; }
+  G.seen = c.on;
+  const p = c.on - h.t0;
+  if (p >= line.dur) {
+    h.over = true; const score = raceText(h); G.on = false; G.race = null; logSave(true); sound("ghost", S.target);
+    toast(`That's where your ghost stopped. You matched it ${score} of the way.`, 8000); popUp("Your ghost is done", `You matched it ${score} of the way.`); return;
+  }
+  const want = settingAt(line, p);
+  if (!same(want, G.want)) {
+    const up = want > G.want; G.want = want;
+    if (!same(S.target, want)) { sound("ghost", want); popUp(`Your ghost went ${up ? "up" : "down"} to ${fmt(want)}°`, "Open the app and tap to follow it."); }
+  }
+}
+watchers.push(ghostWatch);
+
+// ---- Showing it ----
+// Two lines on the same clock. The ghost is a wide pale band, you are a solid line in heat colors.
+function drawRace(svg, line, me, p, o) {
+  const { W, H, L, R, T, B: Bm, big } = o; clear(svg); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const t1 = Math.max(line.dur, p || 0, 30), all = [...line.st.map(q => q[1]), ...(me ? me.st.map(q => q[1]) : [])], hi = Math.max(...all) + 5, lo = Math.min(...all) - (big ? 12 : 7);
+  const X = t => L + (R - L) * clamp(t / t1, 0, 1), Y = c => Bm - (Bm - T) * clamp((c - lo) / (hi - lo), 0, 1);
+  if (big) { const F = S.unit === "F", step = F ? 20 : 10; for (let u = Math.ceil(toU(lo) / step) * step; u <= toU(hi); u += step) { const y = n1(Y(fromU(u))); svgEl("path", { class: "axis-line", d: `M${L} ${y}H${R}`, opacity: 0.55 }, svg); svgEl("text", { class: "axis", x: L - 6, y: y + 4, "text-anchor": "end" }, svg, String(u)); } }
+  const stair = (st, end) => st.map(([t, c], i) => `${i ? "V" : `M${n1(X(t))} `}${n1(Y(c))}H${n1(X(i + 1 < st.length ? st[i + 1][0] : end))}`).join("");
+  svgEl("path", { d: stair(line.st, line.dur), class: "ghost-line", "stroke-width": big ? 9 : 7 }, svg);
+  if (me && p > 0) {
+    const pts = me.tr.filter(q => q[0] <= p), at = pts[pts.length - 1];
+    for (let i = 1; i < pts.length; i++) { const [a, c] = pts[i - 1], [b, d] = pts[i]; svgEl("path", { d: `M${n1(X(a))} ${n1(Y(c))}L${n1(X(b))} ${n1(Y(d))}`, stroke: heatColor((c + d) / 2), "stroke-width": big ? 3.6 : 3, "stroke-linecap": "round", fill: "none" }, svg); }
+    if (at) svgEl("circle", { cx: n1(X(at[0])), cy: n1(Y(at[1])), r: big ? 5 : 4, fill: heatColor(at[1]), stroke: "var(--panel)", "stroke-width": 1.5 }, svg);
+  }
+  if (p != null && !(p > t1)) { const x = n1(X(p)), y = n1(Y(settingAt(line, Math.min(p, line.dur)))); if (p < line.dur) ghostGlyph(svg, x, y - (big ? 1 : 0), big ? 11 : 8.5); }
+  if (big) { svgEl("text", { class: "axis", x: L, y: H - 4 }, svg, "ready"); svgEl("text", { class: "axis", x: R, y: H - 4, "text-anchor": "end" }, svg, mmss(t1)); }
+}
+// A small ghost, drawn around a point: a dome, a wavy hem, two eyes
+function ghostGlyph(svg, x, y, r) {
+  const g = svgEl("g", { transform: `translate(${n1(x)} ${n1(y)}) scale(${n1(r * 10) / 100})`, class: "ghost-mark" }, svg);
+  svgEl("path", { d: "M-8 9V-1a8 8 0 0 1 16 0V9L5.3 6.6 2.7 9 0 6.6-2.7 9-5.3 6.6Z" }, g);
+  svgEl("circle", { cx: -3, cy: -1.5, r: 1.7, class: "ghost-eye" }, g); svgEl("circle", { cx: 3, cy: -1.5, r: 1.7, class: "ghost-eye" }, g);
+}
+const myLine = h => LOG.cur && h && h.t0 != null ? heatLine(LOG.cur, h.t0) : null;
+let ghostRowKey = "";
+function drawGhostRow(show) {
+  put($("ghostRow"), "hidden", !show); if (!show) return;
+  const g = ghostNow(), asks = ghostAsks(), can = canTurn(), btn = $("ghostGo");
+  put(btn, "class", "ghost-go" + (asks != null ? " asks" : "")); put(btn, "disabled", !can || asks == null);
+  put(btn, "--c", faceColor(asks != null ? asks : g.want));
+  put($("ghostGoTop"), "text", asks != null ? (g.p == null ? "Starts at" : "Ghost is at") : g.p == null ? "You're set" : g.next ? `${fmt(g.next.c)}° next` : "To the end");
+  put($("ghostGoBig"), "text", asks != null ? fmt(asks) + "°" : g.p == null ? "Heat up" : mmss(Math.max(0, g.next ? g.next.in : g.left)));
+  put(btn, "@aria-label", asks != null ? `Go to your ghost's temperature, ${fmt(asks)} degrees` : "You are at your ghost's temperature");
+  const W = Math.max(110, $("ghostMini").clientWidth || 180), key = [G.race, g.p == null ? "" : Math.floor(g.p / 3), S.unit, S.look, ghostSession().at, W].join("|"); if (key === ghostRowKey) return; ghostRowKey = key;
+  drawRace($("ghostMini"), g.line, myLine(g.h), g.p, { W, H: 48, L: 9, R: W - 9, T: 11, B: 40, big: false });
+}
+function drawGhostKnob(live) {
+  const g = live ? ghostNow() : null, show = !!g && g.want != null;
+  put($("dialGhost"), "@class", "knob ghost-knob" + (show ? "" : " off"));
+  if (show) put($("dialGhost"), "@transform", `rotate(${n1(dialAngle(g.want))} ${DIAL.cx} ${DIAL.cy})`);
+}
+
+// ---- The page ----
+let ghostKey = "";
+function drawGhost() {
+  const s = ghostSession(), g = ghostNow(), line = s ? ghostLine() : null, h = g && g.h, racing = !!(g && g.p != null);
+  put($("ghostToggle"), "text", G.on ? "Turn the ghost off" : "Race it next time"); put($("ghostToggle"), "hidden", !s); put($("ghostToggle"), "class", "btn wide" + (G.on ? "" : " primary"));
+  put($("ghostSub"), "text", !s ? "Rate a session Good or Wow and it becomes your ghost. Or open any session in the log and pick it yourself."
+    : racing ? `You've matched it ${raceText(h)} of the way so far.` : G.on ? "It's on. The race starts when your Crafty is ready." : G.pick === s.at ? "You picked this one." : s.r === 3 ? "Your latest Wow." : "Your latest Good. A Wow takes its place.");
+  const past = logAll().filter(x => x.gh && x.gh.n >= GH.SHORT && x !== LOG.cur), best = past.reduce((a, x) => Math.max(a, x.gh.m / x.gh.n), 0);
+  put($("ghostBest"), "hidden", !past.length); if (past.length) put($("ghostBest"), "text", `Closest race so far: ${Math.round(best * 100)}%. You've run ${past.length}.`);
+  const key = [s && s.at, s && s.r, S.unit, S.look, G.on, G.pick, logEdits, logAll().length, racing ? Math.floor(g.p / 3) : ""].join("|"); if (key === ghostKey) return; ghostKey = key;
+  put($("ghostHead"), "text", s ? `${dayName(s.at)}, ${clockText(s.at)}` : "No ghost yet");
+  put($("ghostChart"), "hidden", !s); if (s) { drawRace($("ghostChart"), line, racing ? myLine(h) : null, racing ? g.p : null, { W: 340, H: 170, L: 34, R: 330, T: 14, B: 146, big: true }); $("ghostChart").setAttribute("aria-label", "The ghost's temperatures: " + line.st.map(([t, c]) => `${fmt(c)} degrees from ${mmss(t)}`).join(", ")); }
+  const plan = $("ghostPlan"); clear(plan); put(plan, "hidden", !s);
+  if (s) line.st.forEach(([t, c], i) => { const r = make("div", { class: "info-row" }, null, plan); make("span", {}, i ? `${mmss(t)} in` : "Starts at", r); make("span", {}, fmt(c) + "°", r); });
+  if (s) { const r = make("div", { class: "info-row" }, null, plan); make("span", {}, "Stops after", r); make("span", {}, mmss(line.dur), r); }
+  const list = logAll().filter(x => x !== s && x !== LOG.cur && x.r >= 2 && ghostOk(x)).slice(0, GH.PICKS), box = $("ghostList"); clear(box);
+  put($("ghostOthers"), "hidden", !list.length);
+  for (const x of list) {
+    const row = make("div", { class: "row" }, null, box), txt = make("div", { class: "row-text" }, null, row);
+    make("span", { class: "row-title" }, `${dayName(x.at)}, ${clockText(x.at)}`, txt); make("span", { class: "row-sub" }, [RATE_NAME[x.r], minsText(x.on), tempsText(x)].filter(Boolean).join(" · "), txt);
+    make("button", { class: "btn small" }, "Use this", row).addEventListener("click", () => ghostPick(x));
+  }
+}
+// Picking one by hand holds until you pick another, or the same one again to go back to the newest Wow
+function ghostPick(s) {
+  if (!s || !ghostOk(s)) return;
+  if (G.on && LOG.cur && LOG.cur.gh) { toast("You're in a race. Turn the ghost off first, then pick another.", 4000); return; }
+  G.pick = G.pick === s.at ? null : s.at; if (G.pick) store.set(KEY.ghost, String(G.pick)); else store.del(KEY.ghost);
+  sound("ghost"); render();
+  toast(G.pick ? `${shortDay(s.at)}, ${clockText(s.at)} is your ghost now. The ghost button beside Heat starts a race.` : "Back to your newest Wow.", 5000);
+}
+function drawGhostPick(s) {
+  const cur = s === LOG.cur, ok = ghostOk(s) && !cur;
+  put($("sessionGhost"), "disabled", !ok);
+  put($("sessionGhost"), "text", G.pick === s.at ? "Your ghost. Tap to unpick it" : cur ? "Can be your ghost once it's over" : "Make this my ghost");
+  const g = s.gh ? byStart(s.gh.at) : null, show = !!(g && s.gh.n >= GH.SCORE && s.gh.t0 != null);
+  put($("sessionRace"), "hidden", !show); put($("sessionRaceText"), "hidden", !show);
+  if (show) { const line = heatLine(g), me = heatLine(s, s.gh.t0); drawRace($("sessionRace"), line, me, Math.min(me.dur, line.dur), { W: 340, H: 150, L: 34, R: 330, T: 14, B: 126, big: true }); put($("sessionRaceText"), "text", `Against its ghost from ${shortDay(g.at)}: matched ${raceText(s.gh)} of the way.`); }
+}
+ghostLoad();
+// ---- Crafty checkup ----
+// How your Crafty itself is doing, from what its sessions show: how long it takes to heat up from cold, how many minutes
+// of heat a full charge gives, and how many sessions it has been since you cleaned it.
+//
+// Measured: heat-up seconds, battery percent, minutes of heat. Estimated: minutes per full charge (worked out from the
+// percent a session used, and evened out for how hot it ran), and any talk of wear. The Crafty has no sensor for dirt,
+// so the cleaning hint is a count of sessions and says so. A heat-up slows down with a low or worn battery; nothing I
+// found says dirt does it, so the page doesn't claim that either.
+//
+// One small row per session is kept apart from the log ([start, seconds hot, heat-up seconds, battery at the start,
+// minutes per charge]; 0 = not known), because wear shows over months and the log keeps only 300 sessions.
+const CR = { KEEP: 1500, COLD: 100, CLIMB: 161, MIN_BATT: 30, MIN_USED: 3, MIN_ON: 180, FEW: 4, GROUP: 8, APART: 14 * 86400000, SLOW: 1.15, WORN: 0.9, VERY: 0.75, EVERY: 25, EVERY_LO: 5, EVERY_HI: 100, LATER: 7 };
+const careBlank = () => ({ v: 1, rows: [], cleans: [], every: CR.EVERY, later: 0 });
+let CARE = careBlank(), careSeen = "", careEdits = 0;
+
+function careParse(text) {
+  let o; try { o = JSON.parse(text); } catch (e) { return null; }
+  if (!o || o.v !== 1 || !Array.isArray(o.rows)) return null;
+  const out = careBlank(), had = new Set();
+  for (const r of o.rows) if (Array.isArray(r) && r.length === 5 && isNum(r[0], 1e11, 1e14) && isNum(r[1], 0, 86400) && isNum(r[2], 0, 3600) && isNum(r[3], 0, 100) && isNum(r[4], 0, 1000) && !had.has(r[0])) { had.add(r[0]); out.rows.push(r.slice()); }
+  out.rows = out.rows.sort((a, b) => a[0] - b[0]).slice(-CR.KEEP);
+  out.cleans = (Array.isArray(o.cleans) ? o.cleans : []).filter(x => isNum(x, 1e11, 1e14)).sort((a, b) => a - b).slice(-100);
+  if (isNum(o.every, CR.EVERY_LO, CR.EVERY_HI)) out.every = Math.round(o.every);
+  if (isNum(o.later, 0, 1e6)) out.later = Math.round(o.later);
+  return out;
+}
+const careSave = () => { careEdits++; return store.set(KEY.care, JSON.stringify(CARE, round1)); };
+function careLoad() { const t = store.get(KEY.care); CARE = (t && careParse(t)) || careBlank(); careSeen = ""; careEdits++; careSync(true); }
+
+function careRow(s) {
+  const cold = s.hu && s.hu[1] - s.hu[0] >= CR.COLD && !s.gap, hu = cold ? s.hu[2] * CR.CLIMB / (s.hu[1] - s.hu[0]) : 0; // as if every climb were 24 to 185 °C (75 to 365 °F)
+  let full = 0;
+  if (!s.ch && s.b0 != null && s.b1 != null && s.b0 - s.b1 >= CR.MIN_USED && s.on >= CR.MIN_ON) {
+    const L = heatLine(s), hot = L.dur > 0 && L.st.length ? L.st.reduce((a, [t, c], i) => a + c * ((i + 1 < L.st.length ? L.st[i + 1][0] : L.dur) - t), 0) / L.dur : avgHot(s);
+    full = Math.min(1000, s.on / 60 / (s.b0 - s.b1) * 100 * clamp((hot - 24) / CR.CLIMB, 0.6, 1.3)); // hotter runs use more; this puts them all at 185 °C
+  }
+  return [s.at, Math.round(s.on), Math.round(hu * 10) / 10, s.b0 == null ? 0 : s.b0, Math.round(full * 10) / 10];
+}
+// Takes in every finished session it hasn't seen yet, also those logged before this page existed. Opening the app only
+// looks; it's saved with the next change.
+function careSync(quiet) {
+  const l = LOG.list, key = l.length + "|" + (l.length ? l[0].at + "|" + l[l.length - 1].at : ""); if (key === careSeen) return; careSeen = key;
+  const had = new Set(CARE.rows.map(r => r[0])), add = l.filter(s => !had.has(s.at) && s.on >= LG.MIN && !s.sample === !S.demo).map(careRow);
+  if (!add.length) return;
+  CARE.rows = [...CARE.rows, ...add].sort((a, b) => a[0] - b[0]).slice(-CR.KEEP); if (quiet) careEdits++; else careSave();
+}
+function careDrop(at) { const n = CARE.rows.length; CARE.rows = CARE.rows.filter(r => r[0] !== at); careSeen = ""; if (CARE.rows.length !== n) careSave(); }
+watchers.push(() => careSync());
+
+// ---- Reading it ----
+const middle = a => { const s = [...a].sort((x, y) => x - y), m = s.length >> 1; return s.length % 2 ? s[m] : (s[m - 1] + s[m]) / 2; };
+// The usual value lately, and at the start once there are two separate groups at least two weeks apart
+function careTrend(col) {
+  const v = CARE.rows.filter(r => r[col] > 0 && (col !== 2 || r[3] >= CR.MIN_BATT)).map(r => [r[0], r[col]]), n = v.length; // a nearly empty battery heats slowly, which isn't wear
+  if (n < CR.FEW) return { n, v, now: null, was: null, need: CR.FEW - n };
+  const late = v.slice(-Math.min(CR.GROUP, n)), first = v.slice(0, CR.GROUP), out = { n, v, now: middle(late.map(x => x[1])), was: null, need: 0 };
+  if (n >= CR.GROUP * 2 && late[0][0] - first[first.length - 1][0] >= CR.APART) out.was = middle(first.map(x => x[1]));
+  return out;
+}
+const careLast = () => CARE.cleans.length ? CARE.cleans[CARE.cleans.length - 1] : null;
+const careCount = () => { const t = careLast() || 0; return CARE.rows.filter(r => r[0] > t && r[1] >= 60).length; };
+let careMemo = { key: null, v: null };
+function careState() {
+  if (careMemo.key === careEdits) return careMemo.v;
+  const since = careCount(), heat = careTrend(2), batt = careTrend(4), due = since >= CARE.every + CARE.later;
+  const slow = heat.was != null && heat.now >= heat.was * CR.SLOW, worn = batt.was != null && batt.now <= batt.was * CR.WORN;
+  careMemo = { key: careEdits, v: { since, due, soon: !due && since >= CARE.every * 0.8, heat, batt, slow, worn, watch: slow || worn, learning: heat.now == null && batt.now == null } };
+  return careMemo.v;
+}
+
+// ---- The page ----
+function careClean() {
+  const was = JSON.stringify(CARE);
+  CARE.cleans = [...CARE.cleans, now()].slice(-100); CARE.later = 0; careSave(); sound("keep"); render();
+  toast("Nice. Counting from now.", 7000, "", { label: "Undo", run: () => { const o = careParse(was); if (o) { o.rows = CARE.rows; CARE = o; careSave(); render(); } } });
+}
+function careLater() { CARE.later = careCount() - CARE.every + CR.LATER; careSave(); sound("tap"); render(); toast(`It asks again in ${CR.LATER} sessions.`, 3500); }
+function careEvery(dir) { CARE.every = clamp((dir > 0 ? Math.floor(CARE.every / 5) : Math.ceil(CARE.every / 5)) * 5 + dir * 5, CR.EVERY_LO, CR.EVERY_HI); CARE.later = 0; careSave(); render(); }
+const pctOff = (a, b) => `${Math.round(Math.abs(a / b - 1) * 100)}%`;
+let careKey = "";
+function drawCare() {
+  const c = careState(), use = S.useH != null, key = [careEdits, S.unit, S.look, dayKey(now()), use ? S.useH + ":" + S.useM : ""].join("|"); if (key === careKey) return; careKey = key;
+  const last = careLast();
+  put($("careHead"), "text", c.due ? "Probably time to clean it" : c.worn ? "The battery holds less than it did" : c.slow ? "Heating up takes longer than it did" : c.learning ? "Still getting to know your Crafty" : "Your Crafty is doing fine");
+  // Cleaning
+  put($("careCount"), "text", `${c.since} session${c.since === 1 ? "" : "s"} ${last ? `since you cleaned it (${shortDay(last)})` : "logged so far"}`);
+  put($("careBar"), "width", Math.round(clamp(c.since / CARE.every, 0, 1) * 100) + "%"); put($("careBar"), "class", "care-fill" + (c.due ? " due" : ""));
+  put($("careLater"), "hidden", !c.due); put($("careClean"), "class", "btn" + (c.due ? " primary" : ""));
+  put($("careEvery"), "text", String(CARE.every)); put($("careMinus"), "disabled", CARE.every <= CR.EVERY_LO); put($("carePlus"), "disabled", CARE.every >= CR.EVERY_HI);
+  // Heat-up and battery: the usual figure lately, what became of it, and every session as a dot
+  const part = (id, t, big, unit, better) => {
+    put($(id + "Big"), "text", t.now == null ? "--" : big(t.now)); put($(id + "Unit"), "text", t.now == null ? "" : unit);
+    put($(id + "Line"), "text", t.now == null ? `${t.need} more ${id === "careHeat" ? "cold start" : "session"}${t.need === 1 ? "" : "s"} to go before it can say.` : t.was == null ? "It compares once there are a few weeks of sessions." : better(t));
+    const svg = $(id + "Chart"); put(svg, "hidden", t.v.length < 2); if (t.v.length > 1) drawDots(svg, t.v, big, id === "careHeat" ? "Heat-up time" : "Minutes of heat per charge");
+  };
+  part("careHeat", c.heat, mmss, `from cold to ${fmt(185)}°`, t => t.now >= t.was * CR.SLOW ? `Slower than the ${mmss(t.was)} of your first sessions here. That can be a tired battery.` : t.now <= t.was / CR.SLOW ? `Faster than the ${mmss(t.was)} of your first sessions here.` : `Steady: it was ${mmss(t.was)} in your first sessions here.`);
+  part("careBatt", c.batt, v => String(Math.round(v)), `min of heat on a full charge, roughly`, t => t.now <= t.was * CR.VERY ? `About ${pctOff(t.now, t.was)} less than at first. Storz & Bickel's service center can put in a new battery.` : t.now <= t.was * CR.WORN ? `About ${pctOff(t.now, t.was)} less than at first. Some of that is normal as a battery ages.` : t.now >= t.was / CR.WORN ? `About ${pctOff(t.now, t.was)} more than at first.` : `About the same as at first: ${Math.round(t.was)}.`);
+  put($("careUseRow"), "hidden", !use); if (use) put($("careUse"), "text", `${S.useH} h${S.useM == null ? "" : ` ${S.useM} min`}`);
+}
+// Each session is a dot in time; the line is the usual value of the eight around it. Small ticks: when you cleaned it.
+function drawDots(svg, v, big, name) {
+  const W = 340, H = 118, L = 40, R = W - 8, T = 10, Bm = 88; clear(svg); svg.setAttribute("viewBox", `0 0 ${W} ${H}`);
+  const ys = v.map(p => p[1]), mid = middle(ys), hi = Math.max(mid * 1.2, ...ys), lo = Math.min(mid * 0.8, ...ys), a = v[0][0], b = v[v.length - 1][0];
+  const X = t => b > a ? L + (R - L) * (t - a) / (b - a) : (L + R) / 2, Y = y => Bm - (Bm - T) * (y - lo) / (hi - lo);
+  for (const y of [lo, (lo + hi) / 2, hi]) { svgEl("path", { class: "axis-line", d: `M${L} ${n1(Y(y))}H${R}`, opacity: 0.55 }, svg); svgEl("text", { class: "axis", x: L - 7, y: n1(Y(y) + 4), "text-anchor": "end" }, svg, big(y)); }
+  for (const t of CARE.cleans) if (t >= a && t <= b) svgEl("path", { d: `M${n1(X(t))} ${Bm - 7}V${Bm + 5}`, stroke: "var(--ink)", "stroke-width": 2, "stroke-linecap": "round" }, svg);
+  for (const [t, y] of v) svgEl("circle", { cx: n1(X(t)), cy: n1(Y(y)), r: 3, fill: "var(--dim)", opacity: 0.55 }, svg);
+  if (v.length >= CR.FEW) { let d = ""; for (let i = 0; i < v.length; i++) { const from = clamp(i - 3, 0, Math.max(0, v.length - 8)), w = v.slice(from, from + 8); d += `${i ? "L" : "M"}${n1(X(v[i][0]))} ${n1(Y(middle(w.map(p => p[1]))))}`; } svgEl("path", { d, fill: "none", stroke: "var(--aim)", "stroke-width": 2.6, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg); }
+  svgEl("text", { class: "axis", x: L, y: H - 4 }, svg, shortDay(a)); if (dayKey(a) !== dayKey(b)) svgEl("text", { class: "axis", x: R, y: H - 4, "text-anchor": "end" }, svg, shortDay(b));
+  svg.setAttribute("aria-label", `${name}, ${v.length} sessions from ${dayName(a)} to ${dayName(b)}. Lately ${big(middle(v.slice(-8).map(p => p[1])))}.`);
+}
+careLoad();
+// ---- Jar shelf ----
+// Your strains as jars on a shelf. Tap one and it's what is in the bowl: its THC % fills in, each bowl you heat comes out
+// of it, and it shows about how many bowls are left. Names are kept on this phone and nowhere else: not in the page,
+// not in the log's entries (those hold a number), not in the pictures you save. A backup file does hold them.
+//
+// Bowls left = what you said was in the jar, minus a bowl's worth (fill x full bowl, both from the Bowl page) for every
+// bowl heated for half a minute or more. It's an estimate: a pinch more or less in each bowl adds up.
+const JR = { MAX: 24, NAME: 40, G_MAX: 500, TAKE: 30, BAGS: [1, 3.5, 7, 14, 28] };
+const OLD_STRAINS = "crafty-strains"; // where the app's older builds (r15 to r19) kept strains. Only ever read
+const jarsBlank = () => ({ v: 1, seq: 0, cur: null, old: false, list: [] });
+let J = jarsBlank(), jarOpen = null; // jarOpen: the jar on the page ("new" for one not on the shelf yet)
+
+const jarText = (s, n = JR.NAME) => typeof s === "string" ? s.replace(/[\u0000-\u001f\u007f]/g, " ").replace(/\s+/g, " ").trim().slice(0, n) : "";
+const jarKey = s => String(s || "").toLowerCase().normalize("NFKD").replace(/[^\p{L}\p{N}]/gu, ""); // "Sour-Moose" and "sour moose" are one jar
+function jarsParse(text) {
+  let o; try { o = JSON.parse(text); } catch (e) { return null; }
+  if (!o || o.v !== 1 || !Array.isArray(o.list)) return null;
+  const out = jarsBlank(), ids = new Set();
+  for (const x of o.list) {
+    if (!x || typeof x !== "object" || !Number.isInteger(x.id) || !isNum(x.id, 1, 1e9) || ids.has(x.id) || out.list.length >= JR.MAX) continue;
+    const name = jarText(x.name); if (!name) continue;
+    ids.add(x.id); const left = isNum(x.left, 0, JR.G_MAX) ? x.left : null;
+    out.list.push({ id: x.id, name, thc: isNum(x.thc, 0.01, 100) ? x.thc : null, left, full: left == null ? null : isNum(x.full, left, JR.G_MAX) ? x.full : Math.max(left, 0.01), n: isNum(x.n, 0, 1e6) ? Math.round(x.n) : 0 });
+  }
+  out.seq = Math.max(0, ...ids, Number.isInteger(o.seq) && isNum(o.seq, 0, 1e9) ? o.seq : 0); out.cur = ids.has(o.cur) ? o.cur : null; out.old = o.old === true;
+  return out;
+}
+const round2 = (k, v) => typeof v === "number" && v % 1 ? Math.round(v * 1000) / 1000 : v;
+function jarSave() { jarEdits++; logEdits++; return store.set(KEY.jars, JSON.stringify(J, round2)); }
+let jarEdits = 0;
+function jarLoad() { const t = store.get(KEY.jars); J = (t && jarsParse(t)) || jarsBlank(); jarEdits++; }
+const jarOf = id => J.list.find(j => j.id === id) || null, jarNow = () => jarOf(J.cur);
+const jarName = id => { const j = id == null ? null : jarOf(id); return j ? j.name : ""; };
+const bowlG = () => B.prefs.fullG * B.prefs.fill;
+const bowlsLeft = j => j.left == null ? null : j.left / bowlG();
+function leftText(j) {
+  const n = bowlsLeft(j); if (n == null) return "";
+  return n < 0.25 ? "empty" : n < 1.5 ? "last bowl" : `about ${Math.round(n)} bowls`;
+}
+
+// ---- Bowls come out of the jar ----
+// b.j is what the bowl in progress took. Changing the jar or the fill halfway puts it back and takes it again. free: you
+// said what's in the jar while this bowl was already out of it, so it takes nothing more.
+function jarGive(t) { const j = t && jarOf(t.id); if (!j) return; if (j.left != null) j.left = Math.min(j.left + t.g, j.full); j.n = Math.max(0, j.n - 1); jarSave(); }
+function jarWatch() {
+  const c = LOG.cur, id = J.cur; if (c && c.lastOn && id != null && c.j !== id) c.j = id;
+  const b = B.bowl; if (!b || b.done || b.secs < JR.TAKE) return;
+  const j = jarNow(), g = bowlG(), t = b.j; if (!j ? !t : t && t.id === j.id && (t.free || Math.abs(t.want - g) < 1e-6)) return;
+  if (t) jarGive(t);
+  b.j = null;
+  if (j) { const take = j.left == null ? 0 : Math.min(j.left, g); if (j.left != null) j.left -= take; j.n++; b.j = { id: j.id, want: g, g: take, free: false }; jarSave(); }
+  bowlSave(true);
+}
+watchers.push(jarWatch);
+
+// ---- Using and changing jars ----
+function jarUse(id) {
+  const j = jarOf(id); if (!j || J.cur === id) return;
+  const b = B.bowl, mid = b && !b.done && b.secs >= 60;
+  J.cur = id; B.prefs.thc = j.thc; jarSave(); bowlSave(true); sound("tap"); render();
+  if (mid) toast(`This bowl counts as ${j.name} now. Fresh bowl?`, 6000, "", { label: "New bowl", run: bowlNew });
+}
+function jarStop() { if (J.cur == null) return; J.cur = null; B.prefs.thc = null; jarSave(); bowlSave(true); sound("tap"); render(); }
+function jarThc(v) { const j = jarNow(); if (j && j.thc !== v) { j.thc = v; jarSave(); } } // typed on the Bowl page: the jar in use learns it
+const decimal = raw => { const s = String(raw == null ? "" : raw).trim().replace(/[%g]/gi, "").replace(",", ".").trim(); return s === "" ? null : Number(s); };
+function jarAmount(j, g) {
+  j.left = g; j.full = g == null ? null : Math.max(g, 0.01);
+  if (B.bowl && B.bowl.j && B.bowl.j.id === j.id && !B.bowl.done) { B.bowl.j.g = 0; B.bowl.j.free = true; bowlSave(true); }
+}
+// The jar page works on a draft for a new jar, and straight on the jar for one that's on the shelf
+let draft = null;
+const jarPage = () => jarOpen === "new" ? draft : jarOf(jarOpen);
+function jarOpenPage(id) {
+  if (id === "new" && J.list.length >= JR.MAX) { toast(`${JR.MAX} jars is the most that fits. Take one off first.`, 4000); return; }
+  jarOpen = id; draft = id === "new" ? { id: null, name: "", thc: null, left: null, full: null, n: 0 } : null; openSheet("jarSheet");
+}
+function jarSetName(raw) {
+  const j = jarPage(); if (!j) return; const name = jarText(raw);
+  if (jarOpen === "new") { draft.name = name; return; }
+  const other = J.list.find(x => x !== j && jarKey(x.name) === jarKey(name));
+  if (!name || other) { toast(other ? `You already have a jar called ${other.name}.` : "A jar needs a name.", 4000); render(); return; }
+  j.name = name; jarSave(); render();
+}
+function jarSetThc(raw, quiet) {
+  const j = jarPage(); if (!j) return; const v = decimal(raw);
+  if (v !== null && !(v > 0 && v <= 100)) { if (!quiet) toast("THC % is the number on the label, like 22."); render(); return; }
+  j.thc = v === null ? null : Math.round(v * 100) / 100;
+  if (jarOpen !== "new") { if (J.cur === j.id) { B.prefs.thc = j.thc; bowlSave(true); } jarSave(); }
+  render();
+}
+function jarSetLeft(raw, quiet) {
+  const j = jarPage(); if (!j) return; const v = decimal(raw);
+  if (v !== null && !(v >= 0 && v <= JR.G_MAX)) { if (!quiet) toast("That's how many grams are in the jar, like 3.5."); render(); return; }
+  jarAmount(j, v === null ? null : Math.round(v * 100) / 100); if (jarOpen !== "new") jarSave();
+  render();
+}
+function jarAdd() {
+  if (jarOpen !== "new" || !draft) return;
+  jarSetName($("jarName").value); const have = J.list.find(x => jarKey(x.name) === jarKey(draft.name));
+  if (!draft.name) { toast("Give it a name first.", 3000); $("jarName").focus(); return; }
+  if (have) { toast(`You already have a jar called ${have.name}.`, 4000); return; }
+  J.seq++; const j = { ...draft, id: J.seq }; J.list.push(j); draft = null; jarSave(); closeSheet("jarSheet"); jarUse(j.id); render();
+  if ($("toast").hidden) toast(`${j.name} is on the shelf and in the bowl.`, 3500);
+}
+function jarDelete() {
+  const j = jarOf(jarOpen); if (!j) return;
+  const was = JSON.stringify(J), thc = B.prefs.thc;
+  J.list = J.list.filter(x => x !== j); if (J.cur === j.id) { J.cur = null; B.prefs.thc = null; bowlSave(true); }
+  jarSave(); closeSheet("jarSheet"); render();
+  toast(`Took ${j.name} off the shelf.`, 8000, "", { label: "Undo", run: () => { const o = jarsParse(was); if (o) { J = o; if (J.cur === j.id) { B.prefs.thc = thc; bowlSave(true); } jarSave(); render(); } } });
+}
+
+// ---- Strains from the older app ----
+// Builds r15 to r19 had strain profiles. If they're still on this phone, one tap copies names and THC % onto the shelf.
+// The old entry itself is never changed or removed. Not offered in the demo, where nothing of yours is shown.
+let oldMemo = null;
+function oldStrains() {
+  if (S.demo || J.old) return [];
+  if (!oldMemo) {
+    oldMemo = [];
+    try {
+      const o = JSON.parse(localStorage.getItem(OLD_STRAINS));
+      for (const s of o && Array.isArray(o.list) ? o.list : []) {
+        const name = jarText(s && s.name); if (!jarKey(name)) continue;
+        const bs = (Array.isArray(s.batches) ? s.batches : []).filter(b => b && isNum(b.thc, 0.01, 100)), use = bs.find(b => o.active && b.id === o.active.b) || bs[bs.length - 1];
+        if (!oldMemo.some(x => jarKey(x.name) === jarKey(name))) oldMemo.push({ name, thc: use ? use.thc : null });
+      }
+    } catch (e) {}
+  }
+  return oldMemo.filter(x => !J.list.some(j => jarKey(j.name) === jarKey(x.name)));
+}
+function jarImport() {
+  const all = oldStrains(), room = JR.MAX - J.list.length, list = all.slice(0, room); if (!list.length) return;
+  const was = JSON.stringify(J);
+  for (const x of list) { J.seq++; J.list.push({ id: J.seq, name: x.name, thc: x.thc, left: null, full: null, n: 0 }); }
+  J.old = true; jarSave(); sound("step"); render();
+  toast(`Added ${list.length} jar${list.length === 1 ? "" : "s"}. Open one to say how much is in it.`, 7000, "", { label: "Undo", run: () => { const o = jarsParse(was); if (o) { J = o; jarSave(); render(); } } });
+}
+
+// ---- Showing it ----
+const initials = s => (s.match(/[\p{L}\p{N}]+/gu) || ["?"]).slice(0, 2).map(w => [...w][0]).join("").toUpperCase();
+// A glass jar with a lid, filled as far as it's full. No amount given: a faint hint of a fill
+function drawJar(svg, j) {
+  clear(svg); svg.setAttribute("viewBox", "0 0 64 72");
+  const p = j.left == null ? null : clamp(j.left / Math.max(j.full, 0.01), 0, 1), top = 17, h = 49, y = p == null ? top + 12 : top + h * (1 - (p > 0 ? 0.06 + 0.88 * p : 0));
+  svgEl("rect", { x: 9, y: 13, width: 46, height: 55, rx: 11, class: "jar-back" }, svg);
+  if (p !== 0) svgEl("path", { d: `M9 ${n1(y)}q5.8-4 11.5 0t11.5 0 11.5 0 11.5 0V57a11 11 0 0 1-11 11H20a11 11 0 0 1-11-11Z`, class: "jar-herb" + (p == null ? " faint" : "") }, svg);
+  svgEl("rect", { x: 9, y: 13, width: 46, height: 55, rx: 11, class: "jar-glass" }, svg);
+  svgEl("rect", { x: 13, y: 4, width: 38, height: 11, rx: 4, class: "jar-lid" }, svg);
+  svgEl("rect", { x: 18, y: 32, width: 28, height: 20, rx: 4, class: "jar-label" }, svg);
+  svgEl("text", { x: 32, y: 46.5, "text-anchor": "middle", class: "jar-init" }, svg, j.initials || initials(j.name));
+}
+let shelfKey = "";
+function drawShelf() {
+  const box = $("shelf"), cur = jarNow(), olds = oldStrains();
+  const key = [jarEdits, J.cur, S.look, bowlG()].join("|");
+  if (key !== shelfKey || !box.firstChild) {
+    shelfKey = key; const held = document.activeElement && box.contains(document.activeElement) ? document.activeElement.getAttribute("data-jar") : null; clear(box);
+    for (const j of J.list) {
+      const on = j.id === J.cur, b = make("button", { class: "jar" + (on ? " on" : ""), "data-jar": j.id, "aria-pressed": String(on), "aria-label": `${j.name}${j.thc != null ? `, ${j.thc}% THC` : ""}${leftText(j) ? ", " + leftText(j) : ""}${on ? ", in the bowl" : ""}` }, null, box);
+      drawJar(svgEl("svg", { class: "jar-art", "aria-hidden": "true" }, b), j);
+      make("span", { class: "jar-name" }, j.name, b); make("span", { class: "jar-sub" }, leftText(j) || (j.thc != null ? j.thc + "%" : "\u00a0"), b);
+      b.addEventListener("click", () => J.cur === j.id ? jarOpenPage(j.id) : jarUse(j.id));
+    }
+    const add = make("button", { class: "jar add", "data-jar": "new", "aria-label": "Add a jar" }, null, box), art = svgEl("svg", { class: "jar-art", viewBox: "0 0 64 72", "aria-hidden": "true" }, add);
+    svgEl("rect", { x: 9, y: 13, width: 46, height: 55, rx: 11, class: "jar-new" }, art); svgEl("path", { d: "M32 31v19M22.5 40.5h19", class: "jar-plus" }, art);
+    make("span", { class: "jar-name" }, "Add a jar", add); make("span", { class: "jar-sub" }, "\u00a0", add); add.addEventListener("click", () => jarOpenPage("new"));
+    for (let i = J.list.length + 1; i % 3; i++) make("div", { class: "jar-gap", "aria-hidden": "true" }, null, box);
+    if (held) { const again = box.querySelector(`[data-jar="${held}"]`); if (again) again.focus({ preventScroll: true }); }
+  }
+  put($("jarNow"), "hidden", !cur);
+  if (cur) { put($("jarNowName"), "text", cur.name); put($("jarNowSub"), "text", [cur.thc != null ? `${cur.thc}% THC` : "THC % not set", leftText(cur) ? leftText(cur) + (bowlsLeft(cur) >= 1.5 ? " left" : "") : "say how much is in it to see bowls left"].join(" · ")); }
+  put($("shelfHelp"), "hidden", !!J.list.length);
+  put($("jarOld"), "hidden", !olds.length); if (olds.length) put($("jarOld"), "text", `Bring in ${olds.length} strain${olds.length === 1 ? "" : "s"} from the older app`);
+}
+function drawJarPage() {
+  const j = jarPage(), fresh = jarOpen === "new"; if (!j) return;
+  const typing = document.activeElement, n = bowlsLeft(j);
+  put($("jarTitle"), "text", fresh ? "New jar" : j.name);
+  if (typing !== $("jarName") && !fresh) put($("jarName"), "value", j.name);
+  if (typing !== $("jarThc")) put($("jarThc"), "value", j.thc == null ? "" : String(j.thc));
+  if (typing !== $("jarLeft")) put($("jarLeft"), "value", j.left == null ? "" : String(Math.round(j.left * 100) / 100));
+  drawJar($("jarBig"), { ...j, initials: j.name ? initials(j.name) : "?" });
+  put($("jarBowls"), "text", n == null ? "Say how much is in it" : n < 0.25 ? "Empty" : n < 1.5 ? "Your last bowl" : `About ${Math.round(n)} bowls`);
+  put($("jarBowlsSub"), "text", n == null ? "Then it counts the bowls left." : `An estimate, at ${bowlG().toFixed(2)} g for ${B.prefs.fill === 1 ? "a full bowl" : `a ${FILL_NAME[B.prefs.fill]} bowl`}.${j.n ? ` ${j.n} heated from it so far.` : ""}`);
+  const mine = fresh ? [] : rated().filter(s => s.j === j.id), m = mine.length >= SW.NEED ? sweetMap(mine) : null;
+  put($("jarBest"), "hidden", !(m && m.peak != null)); if (m && m.peak != null) put($("jarBest"), "text", `You like this one best at ${fmt(m.peak)}°, going by ${m.n} rated sessions.`);
+  put($("jarAdd"), "hidden", !fresh); put($("jarOwn"), "hidden", fresh);
+  const on = !fresh && J.cur === j.id; put($("jarUseBtn"), "text", on ? "Don't use a jar" : "Put it in the bowl"); put($("jarUseBtn"), "class", "btn" + (on ? " ghost" : " primary"));
+}
+function wireJars() {
+  on("jarEdit", "click", () => J.cur != null && jarOpenPage(J.cur));
+  on("jarClose", "click", () => closeSheet("jarSheet"));
+  on("jarOld", "click", jarImport);
+  on("jarName", "change", e => jarSetName(e.target.value));
+  on("jarThc", "input", e => jarSetThc(e.target.value, true)); on("jarThc", "change", e => jarSetThc(e.target.value, false));
+  on("jarLeft", "input", e => jarSetLeft(e.target.value, true)); on("jarLeft", "change", e => jarSetLeft(e.target.value, false));
+  for (const g of JR.BAGS) make("button", { class: "chip" }, `${g} g`, $("jarBags")).addEventListener("click", () => { jarSetLeft(g); sound("tap"); });
+  on("jarAdd", "click", jarAdd);
+  on("jarUseBtn", "click", () => { if (J.cur === jarOpen) jarStop(); else { jarUse(jarOpen); closeSheet("jarSheet"); } });
+  on("jarDelete", "click", jarDelete);
+}
+jarLoad();
 // ---- Connecting ----
 // Turns a browser or Bluetooth error into a plain reason and what to do. Returns null for "you cancelled".
 function explain(e) {
@@ -3386,9 +4282,9 @@ function holdRepeat(target, step) {
 
 // Pages that open over the main one. The phone's Back button closes the top one instead of leaving the app. A session
 // opens on top of the log, so Back goes to the log first.
-const SHEETS = ["settings", "stepsSheet", "bowlSheet", "logSheet", "sessionSheet", "glance"];
+const SHEETS = ["settings", "stepsSheet", "bowlSheet", "jarSheet", "logSheet", "sessionSheet", "sweetSheet", "ghostSheet", "careSheet", "glance"];
 const HALF = ["stepsSheet", "bowlSheet"]; // these leave the dial in view behind them
-const SHEET_DRAW = { logSheet: () => drawLog(), sessionSheet: () => drawSession(), glance: () => drawGlance() };
+const SHEET_DRAW = { logSheet: () => drawLog(), sessionSheet: () => drawSession(), glance: () => drawGlance(), bowlSheet: () => drawShelf(), jarSheet: () => drawJarPage(), sweetSheet: () => drawSweet(), ghostSheet: () => drawGhost(), careSheet: () => drawCare() };
 const openSheets = []; // bottom to top
 let sheetFrom = null;  // what to give focus back to
 function sheetsChanged() {
@@ -3452,7 +4348,7 @@ function wire() {
   on("glanceBtn", "click", () => openSheet("glance"));
   on("glanceClose", "click", () => closeSheet("glance"));
   on("glanceKeep", "click", keepGoing);
-  on("glanceStep", "click", () => stepTo(nextRung()));
+  on("glanceStep", "click", () => stepTo(ghostAsks() ?? nextRung()));
   on("muteBtn", "click", toggleMute);
   on("batt", "click", battTap);
   on("scrim", "click", () => closeSheet(openSheets[openSheets.length - 1]));
@@ -3524,6 +4420,20 @@ function wire() {
   on("restoreYes", "click", restoreGo);
   on("restoreNo", "click", restoreEnd);
   wireBowl();
+  wireJars();
+  // The sweet spot, the ghost and the checkup
+  on("targetBtn", "click", () => openSheet("sweetSheet"));
+  for (const [tile, page] of [["sweetTile", "sweetSheet"], ["ghostTile", "ghostSheet"], ["careTile", "careSheet"]]) on(tile, "click", () => openSheet(page));
+  for (const [x, page] of [["sweetClose", "sweetSheet"], ["ghostClose", "ghostSheet"], ["careClose", "careSheet"]]) on(x, "click", () => closeSheet(page));
+  on("rateSkip", "click", rateSkip);
+  on("sweetGo", "click", goSweet);
+  on("askSwitch", "change", e => setAsk(e.target.checked)); on("askSwitch2", "change", e => setAsk(e.target.checked));
+  on("ghostBtn", "click", ghostToggle); on("ghostOff", "click", ghostToggle); on("ghostToggle", "click", ghostToggle);
+  on("ghostGo", "click", ghostGo);
+  on("ghostMiniBtn", "click", () => openSheet("ghostSheet"));
+  on("sessionGhost", "click", () => ghostPick(logFind(logOpenId)));
+  on("careClean", "click", careClean); on("careLater", "click", careLater);
+  on("careMinus", "click", () => careEvery(-1)); on("carePlus", "click", () => careEvery(1));
 }
 // ---- Start ----
 // Must stay last: everything above is declared by now.

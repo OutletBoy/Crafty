@@ -1,6 +1,6 @@
 // Crafty Remote: the small helper ("service worker") that lets the app open with no internet.
 // The build fills in BUILD and HASH from the app page this file ships with. Don't edit the copy on the site by hand;
-// edit src-r25/web/sw.js and rebuild.
+// edit src-r26/web/sw.js and rebuild.
 //
 // What it does:
 //   - When it's installed it saves app.html, the app's name card and its icons on the phone.
@@ -17,7 +17,7 @@
 // website can hand out a new sw.js a few minutes before the new app.html; without the check, the old page would be
 // saved under the new name and stick. With it, the install is simply tried again the next time the app opens.
 "use strict";
-const BUILD = "r25", HASH = "b492dc10f62022bcb051bbac9dd4105df76a336344a9a158842cf98a91954193";
+const BUILD = "r26", HASH = "545bcdf8bcbf1bda434bc148173a057850e4b7bae2c6662437c3f9f084bd1c4b";
 const CACHE = "crafty-" + BUILD + "-" + HASH.slice(0, 12);
 const PAGE = "app.html";
 const SHELL = [PAGE, "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];

@@ -2,7 +2,9 @@
 
 A phone controller page for the Storz & Bickel Crafty+, using Web Bluetooth. Open it in Chrome on Android: https://outletboy.github.io/Crafty/
 
-`app.html` is always the newest build. It installs to the home screen (Chrome's ⋮ menu, Add to Home screen) and opens with no internet after the first visit. `sw.js`, `manifest.webmanifest` and the three `icon-*.png` files are what make that work; they are built from `src-r25/web/`. New versions arrive by themselves: the app fetches one in the background and shows it the next time it opens or is refreshed.
+`app.html` is always the newest build. It installs to the home screen (Chrome's ⋮ menu, Add to Home screen) and opens with no internet after the first visit. `sw.js`, `manifest.webmanifest` and the three `icon-*.png` files are what make that work; they are built from `src-r26/web/`. New versions arrive by themselves: the app fetches one in the background and shows it the next time it opens or is refreshed.
+
+r26 adds four things. One tap after a session (Meh, Good or Wow) teaches it which temperatures you like, and the dial glows there. A ghost of your best session runs along on the dial so you can follow it. A checkup shows heat-up time, battery wear and when it is probably time to clean, once there are enough sessions to say. And a jar shelf fills in the THC % and counts about how many bowls are left. It never changes the temperature by itself: the ghost and the glow only point. Its source is in `src-r26/`.
 
 r25 makes new versions arrive without a tap (r21 to r24 kept showing the old one until you tapped Update, however often you refreshed), shows its version number beside the dial at all times, and keeps Chrome's pull-to-refresh away from the whole page. Its source is in `src-r25/`.
 
@@ -18,7 +20,7 @@ r20 is a clean restart with just the basics: connect, temperature, heater, Boost
 
 ## Font credit
 
-r23 to r25 use [National Park](https://github.com/benhoepner/National-Park), licensed under the SIL Open Font License 1.1, cut down to the characters the page needs. The licence is in `src-r25/font/OFL.txt`.
+r23 to r26 use [National Park](https://github.com/benhoepner/National-Park), licensed under the SIL Open Font License 1.1, cut down to the characters the page needs. The licence is in `src-r26/font/OFL.txt`.
 
 ## Strain list credits
 
