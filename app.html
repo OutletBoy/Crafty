@@ -99,8 +99,8 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 .tick.lit { stroke: var(--c); }
 .tick.ahead { stroke: var(--c); opacity: .34; }
 .dial-label { fill: var(--label); font-size: 14.5px; font-weight: 600; text-anchor: middle; }
-.knob { transition: transform .28s cubic-bezier(.2, .8, .3, 1); }
-.knob.held { transition: none; }
+.knob { transform-origin: 180px 178px; transition: transform .28s cubic-bezier(.2, .8, .3, 1); } /* the middle of the dial, see placeKnob() */
+.knob.held, .knob.off { transition: none; }
 .knob.off { opacity: 0; }
 .knob-body { fill: var(--aim); stroke: var(--bg); stroke-width: 3; }
 .knob-grip { fill: none; stroke: var(--on); stroke-width: 1.8; stroke-linecap: round; opacity: .75; }
@@ -123,7 +123,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 
 /* Your sweet spot, as heat color in the ring's metal; and your ghost, a pale marker where it was at this moment */
 .glow { pointer-events: none; } .glow-pip { fill: var(--ink); stroke: var(--bg); stroke-width: 2; }
-.ghost-body { fill: var(--ink); opacity: .5; } .ghost-eye { fill: var(--bg); }
+.ghost-body { fill: var(--dim); } .ghost-eye { fill: var(--bg); }
 .ghost-knob { transition: transform .9s cubic-bezier(.3, .7, .3, 1); }
 
 /* Set temperature: sits in the gap at the bottom of the dial */
@@ -394,7 +394,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 <main id="mainArea" class="main">
   <div class="gap"></div>
   <section id="stage" class="stage" aria-label="Temperature">
-    <span id="verTag" class="ver">r26</span>
+    <span id="verTag" class="ver">r27</span>
     <svg id="dial" class="dial" viewBox="0 0 360 300" aria-hidden="true">
       <defs>
         <linearGradient id="gMetal" gradientUnits="userSpaceOnUse" x1="90" y1="10" x2="250" y2="330"><stop offset="0" class="metal-hi"/><stop offset="0.5" class="metal-mid"/><stop offset="1" class="metal-lo"/></linearGradient>
@@ -907,7 +907,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
     </div>
 
     <h3>About</h3>
-    <p class="help">Crafty Remote <span id="aboutVer">r26</span>. Not made by Storz &amp; Bickel. Everything stays on this phone; the app sends nothing anywhere. Typeface: National Park, SIL Open Font License.</p>
+    <p class="help">Crafty Remote <span id="aboutVer">r27</span>. Not made by Storz &amp; Bickel. Everything stays on this phone; the app sends nothing anywhere. Typeface: National Park, SIL Open Font License.</p>
   </div>
 </section>
 
@@ -918,7 +918,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 <script>
 "use strict";
 // Bump on every build. The build number (the last word) is shown at the top of the page and in Settings.
-const VERSION = "2026-12-22 r26";
+const VERSION = "2026-12-22 r27";
 const BUILD = VERSION.split(" ").pop();
 // ---- The Crafty's Bluetooth map ----
 // Checked Dec 7, 2026 against two open-source projects that talk to the Crafty: reactive-volcano-app
@@ -1155,6 +1155,13 @@ const DIAL = { cx: 180, cy: 178, r: 152, a0: 135, sweep: 270, knee: 160, kneeAt:
 const dialPos = c => c <= DIAL.knee ? DIAL.kneeAt * clamp((c - LIM.MIN) / (DIAL.knee - LIM.MIN), 0, 1) : DIAL.kneeAt + (1 - DIAL.kneeAt) * clamp((c - DIAL.knee) / (LIM.MAX - DIAL.knee), 0, 1);
 const dialTemp = p => p <= DIAL.kneeAt ? LIM.MIN + p / DIAL.kneeAt * (DIAL.knee - LIM.MIN) : DIAL.knee + (p - DIAL.kneeAt) / (1 - DIAL.kneeAt) * (LIM.MAX - DIAL.knee);
 const dialAngle = c => DIAL.a0 + DIAL.sweep * dialPos(c);
+// Puts a knob at an angle, or hides it (null). It has to be a CSS rotation with its origin in the middle of the dial (see
+// .knob): the svg way, rotate(angle x y), cuts the corner when it is animated and slides off the ring. One that was
+// hidden appears in its place instead of flying there.
+function placeKnob(el, cls, angle, extra = "") {
+  if (angle != null) { put(el, "transform", `rotate(${n1(angle)}deg)`); if (/ off/.test(el.getAttribute("class"))) el.getBoundingClientRect(); } // asking for its place settles it there, before the animation is back on
+  put(el, "@class", cls + (angle == null ? " off" : "") + extra);
+}
 const polar = (deg, r, cx = DIAL.cx, cy = DIAL.cy) => { const a = deg * Math.PI / 180; return [cx + r * Math.cos(a), cy + r * Math.sin(a)]; };
 const n1 = v => Math.round(v * 10) / 10;
 function arcPath(a, b, r, cx = DIAL.cx, cy = DIAL.cy) {
@@ -1203,8 +1210,7 @@ function drawDial(live) {
     put(t.el, "@class", "tick" + (t.big ? " big" : "") + (lit ? " lit" : ahead ? " ahead" : ""));
   }
   const showKnob = live && aim != null;
-  put($("dialKnob"), "@class", "knob" + (showKnob ? "" : " off") + (dragging ? " held" : ""));
-  if (showKnob) put($("dialKnob"), "@transform", `rotate(${n1(dialAngle(aim))} ${DIAL.cx} ${DIAL.cy})`);
+  placeKnob($("dialKnob"), "knob", showKnob ? dialAngle(aim) : null, dragging ? " held" : "");
 }
 
 // ---- Turning the dial ----
@@ -3431,6 +3437,7 @@ function drawTiles() {
   put($("careTile"), "class", "tile" + (c.due || c.watch ? " note" : ""));
 }
 const shortDay = ms => { const d = dayName(ms); return /,/.test(d) ? d.split(", ")[1] : d; };
+const midDay = ms => shortDay(ms).replace(/^(Today|Yesterday)$/, d => d.toLowerCase()); // in the middle of a sentence
 // ---- Ghost session ----
 // Race your own best session. A pale marker on the dial sits where that session was at this same moment, the row under
 // the dial shows its line with yours on top, and one button takes you to its temperature when it moves. It never moves
@@ -3544,8 +3551,7 @@ function drawGhostRow(show) {
 }
 function drawGhostKnob(live) {
   const g = live ? ghostNow() : null, show = !!g && g.want != null;
-  put($("dialGhost"), "@class", "knob ghost-knob" + (show ? "" : " off"));
-  if (show) put($("dialGhost"), "@transform", `rotate(${n1(dialAngle(g.want))} ${DIAL.cx} ${DIAL.cy})`);
+  placeKnob($("dialGhost"), "knob ghost-knob", show ? dialAngle(g.want) : null);
 }
 
 // ---- The page ----
@@ -3585,7 +3591,7 @@ function drawGhostPick(s) {
   put($("sessionGhost"), "text", G.pick === s.at ? "Your ghost. Tap to unpick it" : cur ? "Can be your ghost once it's over" : "Make this my ghost");
   const g = s.gh ? byStart(s.gh.at) : null, show = !!(g && s.gh.n >= GH.SCORE && s.gh.t0 != null);
   put($("sessionRace"), "hidden", !show); put($("sessionRaceText"), "hidden", !show);
-  if (show) { const line = heatLine(g), me = heatLine(s, s.gh.t0); drawRace($("sessionRace"), line, me, Math.min(me.dur, line.dur), { W: 340, H: 150, L: 34, R: 330, T: 14, B: 126, big: true }); put($("sessionRaceText"), "text", `Against its ghost from ${shortDay(g.at)}: matched ${raceText(s.gh)} of the way.`); }
+  if (show) { const line = heatLine(g), me = heatLine(s, s.gh.t0); drawRace($("sessionRace"), line, me, Math.min(me.dur, line.dur), { W: 340, H: 150, L: 34, R: 330, T: 14, B: 126, big: true }); put($("sessionRaceText"), "text", `Against its ghost from ${midDay(g.at)}: matched ${raceText(s.gh)} of the way.`); }
 }
 ghostLoad();
 // ---- Crafty checkup ----
@@ -3673,7 +3679,7 @@ function drawCare() {
   const last = careLast();
   put($("careHead"), "text", c.due ? "Probably time to clean it" : c.worn ? "The battery holds less than it did" : c.slow ? "Heating up takes longer than it did" : c.learning ? "Still getting to know your Crafty" : "Your Crafty is doing fine");
   // Cleaning
-  put($("careCount"), "text", `${c.since} session${c.since === 1 ? "" : "s"} ${last ? `since you cleaned it (${shortDay(last)})` : "logged so far"}`);
+  put($("careCount"), "text", `${c.since} session${c.since === 1 ? "" : "s"} ${last ? `since you cleaned it (${midDay(last)})` : "logged so far"}`);
   put($("careBar"), "width", Math.round(clamp(c.since / CARE.every, 0, 1) * 100) + "%"); put($("careBar"), "class", "care-fill" + (c.due ? " due" : ""));
   put($("careLater"), "hidden", !c.due); put($("careClean"), "class", "btn" + (c.due ? " primary" : ""));
   put($("careEvery"), "text", String(CARE.every)); put($("careMinus"), "disabled", CARE.every <= CR.EVERY_LO); put($("carePlus"), "disabled", CARE.every >= CR.EVERY_HI);
@@ -3684,7 +3690,7 @@ function drawCare() {
     const svg = $(id + "Chart"); put(svg, "hidden", t.v.length < 2); if (t.v.length > 1) drawDots(svg, t.v, big, id === "careHeat" ? "Heat-up time" : "Minutes of heat per charge");
   };
   part("careHeat", c.heat, mmss, `from cold to ${fmt(185)}°`, t => t.now >= t.was * CR.SLOW ? `Slower than the ${mmss(t.was)} of your first sessions here. That can be a tired battery.` : t.now <= t.was / CR.SLOW ? `Faster than the ${mmss(t.was)} of your first sessions here.` : `Steady: it was ${mmss(t.was)} in your first sessions here.`);
-  part("careBatt", c.batt, v => String(Math.round(v)), `min of heat on a full charge, roughly`, t => t.now <= t.was * CR.VERY ? `About ${pctOff(t.now, t.was)} less than at first. Storz & Bickel's service center can put in a new battery.` : t.now <= t.was * CR.WORN ? `About ${pctOff(t.now, t.was)} less than at first. Some of that is normal as a battery ages.` : t.now >= t.was / CR.WORN ? `About ${pctOff(t.now, t.was)} more than at first.` : `About the same as at first: ${Math.round(t.was)}.`);
+  part("careBatt", c.batt, v => String(Math.round(v)), `min of heat on a full charge, roughly`, t => t.now <= t.was * CR.VERY ? `About ${pctOff(t.now, t.was)} less than at first. Storz & Bickel's service center can put in a new battery.` : t.now <= t.was * CR.WORN ? `About ${pctOff(t.now, t.was)} less than at first. Some of that is normal as a battery ages.` : t.now >= t.was / CR.WORN ? `About ${pctOff(t.now, t.was)} more than at first.` : t.now <= t.was * 0.95 ? `A little less than the ${Math.round(t.was)} at first. Too little to read much into.` : `About the same as at first: ${Math.round(t.was)}.`);
   put($("careUseRow"), "hidden", !use); if (use) put($("careUse"), "text", `${S.useH} h${S.useM == null ? "" : ` ${S.useM} min`}`);
 }
 // Each session is a dot in time; the line is the usual value of the eight around it. Small ticks: when you cleaned it.
@@ -3749,6 +3755,7 @@ function jarWatch() {
   const b = B.bowl; if (!b || b.done || b.secs < JR.TAKE) return;
   const j = jarNow(), g = bowlG(), t = b.j; if (!j ? !t : t && t.id === j.id && (t.free || Math.abs(t.want - g) < 1e-6)) return;
   if (t) jarGive(t);
+  if (t && c && c.j === t.id) { c.j = j ? j.id : null; logSave(true); } // the session goes along with its bowl
   b.j = null;
   if (j) { const take = j.left == null ? 0 : Math.min(j.left, g); if (j.left != null) j.left -= take; j.n++; b.j = { id: j.id, want: g, g: take, free: false }; jarSave(); }
   bowlSave(true);
@@ -3879,7 +3886,7 @@ function drawJarPage() {
   const j = jarPage(), fresh = jarOpen === "new"; if (!j) return;
   const typing = document.activeElement, n = bowlsLeft(j);
   put($("jarTitle"), "text", fresh ? "New jar" : j.name);
-  if (typing !== $("jarName") && !fresh) put($("jarName"), "value", j.name);
+  if (typing !== $("jarName")) put($("jarName"), "value", j.name);
   if (typing !== $("jarThc")) put($("jarThc"), "value", j.thc == null ? "" : String(j.thc));
   if (typing !== $("jarLeft")) put($("jarLeft"), "value", j.left == null ? "" : String(Math.round(j.left * 100) / 100));
   drawJar($("jarBig"), { ...j, initials: j.name ? initials(j.name) : "?" });
