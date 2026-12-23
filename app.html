@@ -64,7 +64,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 .mark-ring { stroke: var(--edge); stroke-width: 2.6; }
 .mark-wisp { stroke: var(--aim); stroke-width: 2.4; transition: stroke .6s; }
 .brand { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 6px; white-space: nowrap; overflow: hidden; font-weight: 650; font-size: 16px; }
-.ver { font-size: 13px; font-weight: 500; color: var(--dim); }
+.ver { position: absolute; left: 2px; top: 0; font-size: 13px; line-height: 18px; font-weight: 500; color: var(--dim); } /* in the empty corner beside the dial, always there, so a screenshot says which version it is */
 .icon-btn { flex: none; width: 44px; height: var(--tap); border: 0; background: transparent; border-radius: 14px; display: grid; place-items: center; color: var(--ink); }
 .icon-btn:active { background: var(--raise); }
 .icon-btn.edge { width: var(--tap); border: 1.5px solid var(--line); background: transparent; color: var(--dim); }
@@ -79,6 +79,8 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 
 .main { flex: 1; display: flex; flex-direction: column; padding: 0 var(--gut); --d: min(100vw - 24px, (100dvh - 336px) * 1.2, 430px); }
 .main.off { --d: min(100vw - 24px, (100dvh - 356px) * 1.2, 430px); }
+
+.main.noted { --d: min(100vw - 24px, (100dvh - 366px) * 1.2, 430px); } /* the line about sounds needs a little room too */
 
 /* The dial */
 .gap { flex: 1 1 0; min-height: 0; } /* spare height goes above the dial and below the controls */
@@ -294,7 +296,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 /* ---- Sideways ---- Dial on the left, everything else on the right. */
 @media (orientation: landscape) and (max-height: 560px) {
   .app { max-width: 960px; min-height: 100dvh; padding-bottom: 8px; }
-  .main, .main.off { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; align-content: start; align-items: center; --d: min((100dvh - 66px) * 1.2, 46vw, 430px); }
+  .main, .main.off, .main.noted { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 24px; align-content: start; align-items: center; --d: min((100dvh - 66px) * 1.2, 46vw, 430px); }
   .stage { grid-column: 1; grid-row: 1 / span 8; align-self: center; }
   .main > :not(.stage) { grid-column: 2; } .gap { display: none; }
   .set-row { margin-top: 0; } .steps-row, .strip, .dock { margin-top: 8px; }
@@ -303,7 +305,6 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 }
 @media (max-height: 620px) { #soundNote { display: none; } } /* no room for it; any tap at all does what it asks */
 @media (min-height: 800px) { .ribbon { display: block; } } /* tall phones have room for the session's own line */
-@media (max-width: 400px) { .brand.on .ver { display: none; } }
 @media (max-width: 385px) { .app.demo .mark { display: none; } .strip.live .est, .strip.tight .thc, .strip.tight .cup, .brand.on #brandText { display: none; } }
 @media (max-width: 345px) { .rung { font-size: 15.5px; } .cup, .left-sub, .app.demo .batt-icon { display: none; } .look { font-size: 12px; } .btn.small { padding: 0 9px; } .keep { padding: 0 14px; } .dock.live .heater { width: 88px; } .brand #brandText { display: none; } }
 @media (prefers-reduced-motion: reduce) {
@@ -328,7 +329,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 <div id="app" class="app">
 <header class="top">
   <svg class="mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M7.5 24.5A12 12 0 1 1 24.5 24.5" class="mark-ring"/><path d="M16 21.5c-3-2.2-1.2-4.6.2-6.2 1.2-1.4 1.3-2.7.4-4.3 3.3 1.3 4.7 4 3.6 6.7-.6 1.6-2.1 2.3-1.7 3.8" class="mark-wisp"/></svg>
-  <div id="brand" class="brand"><span id="brandText">Crafty Remote</span> <span id="verTag" class="ver">r24</span></div>
+  <div id="brand" class="brand"><span id="brandText">Crafty Remote</span></div>
   <button id="demoExit" class="demo-tag" hidden><span>Leave demo</span></button>
   <button id="batt" class="batt" hidden aria-label="Battery details">
     <span class="batt-icon" aria-hidden="true"><span id="battFill" class="batt-fill"></span></span>
@@ -342,6 +343,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 <main id="mainArea" class="main">
   <div class="gap"></div>
   <section id="stage" class="stage" aria-label="Temperature">
+    <span id="verTag" class="ver">r25</span>
     <svg id="dial" class="dial" viewBox="0 0 360 300" aria-hidden="true">
       <defs>
         <linearGradient id="gMetal" gradientUnits="userSpaceOnUse" x1="90" y1="10" x2="250" y2="330"><stop offset="0" class="metal-hi"/><stop offset="0.5" class="metal-mid"/><stop offset="1" class="metal-lo"/></linearGradient>
@@ -695,7 +697,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
     </div>
 
     <h3>About</h3>
-    <p class="help">Crafty Remote <span id="aboutVer">r24</span>. Not made by Storz &amp; Bickel. Everything stays on this phone; the app sends nothing anywhere. Typeface: National Park, SIL Open Font License.</p>
+    <p class="help">Crafty Remote <span id="aboutVer">r25</span>. Not made by Storz &amp; Bickel. Everything stays on this phone; the app sends nothing anywhere. Typeface: National Park, SIL Open Font License.</p>
   </div>
 </section>
 
@@ -706,7 +708,7 @@ button:focus-visible, input:focus-visible, .sr:focus-visible ~ .hub { outline: 2
 <script>
 "use strict";
 // Bump on every build. The build number (the last word) is shown at the top of the page and in Settings.
-const VERSION = "2026-12-22 r24";
+const VERSION = "2026-12-22 r25";
 const BUILD = VERSION.split(" ").pop();
 // ---- The Crafty's Bluetooth map ----
 // Checked Dec 7, 2026 against two open-source projects that talk to the Crafty: reactive-volcano-app
@@ -1317,9 +1319,9 @@ function draw() {
   const noBt = navigator.bluetooth || S.demo ? "" : noBluetoothReason();
   put($("connHelp"), "text", noBt || (S.demo ? "Waking up the pretend Crafty." : S.seeking ? "Keep the Crafty on and close. Tap Connect now if it takes too long." : S.reconnecting ? "Keep the Crafty on and close. It reconnects by itself." : "Turn your Crafty on, keep it close, then tap Connect."));
   put($("connHelp"), "class", noBt ? "help err" : "help");
-  put($("mainArea"), "class", "main" + (S.connected ? "" : " off"));
+  put($("mainArea"), "class", "main" + (S.connected ? "" : " off") + (heating && soundLocked() ? " noted" : ""));
   put($("demoExit"), "hidden", !S.demo); put($("app"), "class", "app" + (S.demo ? " demo" : ""));
-  put($("brandText"), "hidden", S.demo); put($("verTag"), "hidden", S.demo);
+  put($("brandText"), "hidden", S.demo);
   put($("brand"), "class", "brand" + (S.connected ? " on" : ""));
 
   // Colors that follow the temperature. Offline, the target's color stands in so the page is never grey.
@@ -2905,7 +2907,7 @@ async function startDemo() {
 function leaveDemo() {
   if (!S.demo) return;
   disconnect(); forgetQuietly(); wipeLive(); S.demo = false; scratch = null; reloadLearned();
-  render();
+  if (!restartIfFree(true)) render(); // back at the start screen: a good moment for a newer version
 }
 // ---- Backup and restore ----
 // Everything the app remembers lives in this one browser, so it's gone if Chrome's data is cleared or the phone is lost.
@@ -3232,6 +3234,7 @@ function releaseWake() { try { wake && wake.release(); } catch (e) {} wake = nul
 // Coming back to the page: keep the screen awake again, and if the phone dropped the Crafty while asleep, get it back.
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState !== "visible") return;
+  if (restartIfFree()) return;
   checkForUpdate();
   if (S.connected) keepAwake();
   else if (S.device && !S.userDisc && !S.connecting && !S.reconnecting) {
@@ -3244,8 +3247,10 @@ document.addEventListener("visibilitychange", () => {
 // On the website the page comes with three small companions: manifest.webmanifest (name and icons, which is what lets
 // Chrome install it to the home screen), sw.js (keeps a copy of app.html on the phone so it opens with no internet)
 // and the icons. A saved copy of this file opened on its own has none of them and simply works as a plain page.
-// A newer version never swaps in by itself mid-session: the page says one is ready and you tap Update.
-const APP = { prompt: null, installed: false, sw: "none", reg: null, update: null, reloading: false, checkedAt: 0 };
+// Newer versions come by themselves. sw.js downloads one in the background, checks it and puts it in place, so the next
+// time the app opens, or on any refresh, it's the new one. The page that's open keeps running as it was. If nothing is
+// going on (see free()) it restarts itself on the spot; otherwise it says a newer one is ready and never presses on.
+const APP = { prompt: null, installed: false, sw: "none", reg: null, update: false, reloading: false, checkedAt: 0, touchedAt: 0, offerT: null };
 const hosted = () => location.protocol === "https:" && !!navigator.serviceWorker;
 const appPage = () => /\/app\.html$/.test(location.pathname || ""); // the address the installed app opens
 const standalone = () => { try { return typeof matchMedia === "function" && matchMedia("(display-mode: standalone)").matches; } catch (e) { return false; } };
@@ -3257,31 +3262,41 @@ function startApp() {
   if (!hosted()) return;
   const sw = navigator.serviceWorker;
   APP.sw = "starting"; APP.checkedAt = now();
-  sw.addEventListener("controllerchange", () => { if (APP.reloading) location.reload(); });
+  // Another helper took charge of this page: a newer version is in place. On a first visit there was none before, and
+  // it's only the first one starting work. A build opened under its own number (crafty-rN.html) always stays that build.
+  let had = !!sw.controller;
+  sw.addEventListener("controllerchange", () => { if (had && appPage()) newerInPlace(); had = true; });
   let done;
   try { done = sw.register("sw.js"); } catch (e) { APP.sw = "failed"; return; }
   done.then(reg => {
     APP.reg = reg;
-    // A new version that's downloaded and waiting. On a first visit nothing is in charge yet, so there's nothing to update.
-    const waiting = w => { if (w && sw.controller && APP.update !== w) { APP.update = w; offerUpdate(); } };
-    waiting(reg.waiting);
-    reg.addEventListener("updatefound", () => {
-      const w = reg.installing; if (!w) return;
-      w.addEventListener("statechange", () => { if (w.state === "installed") waiting(w); });
-    });
     return sw.ready;
   }).then(() => { APP.sw = "ready"; render(); }, () => { APP.sw = "failed"; render(); });
 }
-function offerUpdate() {
-  if ($("toast").hidden) toast("A newer version is ready.", 12000, "", { label: "Update", run: applyUpdate }); // also under Settings > App
-  render();
+function newerInPlace() { APP.update = true; if (!restartIfFree()) offerUpdate(); render(); }
+// Nothing a restart would cost: no Crafty connected, being connected or waited for, no demo, no page open, no message
+// that has to be read, and no finger on the screen in the last few seconds.
+function free(justNow) {
+  if (S.connected || S.connecting || S.reconnecting || S.seeking || S.demo || openSheets.length) return false;
+  if (S.device && !S.userDisc && !S.remembered) return false; // it dropped out: this page can get it back without the list, a fresh one can't
+  if (!$("toast").hidden && / err/.test($("toast").className)) return false;
+  return justNow || now() - APP.touchedAt > 4000;
 }
-// Swaps the new version in and restarts the page. Bluetooth drops with the restart, so it's only ever done on a tap.
-function applyUpdate() {
+// At most one restart by itself every five minutes, so a site that is halfway through changing can't make the page
+// blink over and over.
+function restartIfFree(justNow) {
+  if (!APP.update || APP.reloading || !free(justNow)) return false;
+  try { if (now() - (+sessionStorage.getItem("crafty-restarted") || 0) < 300000) return false; sessionStorage.setItem("crafty-restarted", String(now())); } catch (e) { return false; }
+  restart(); return true;
+}
+function restart() { if (APP.reloading) return; APP.reloading = true; render(); location.reload(); }
+// Says so once, as soon as no other message is up. Not while a Crafty is connected: a restart would drop it, and the new
+// version is there the next time anyway.
+function offerUpdate() {
+  clearTimeout(APP.offerT);
   if (!APP.update || APP.reloading) return;
-  APP.reloading = true; render();
-  try { APP.update.postMessage({ type: "skip-waiting" }); } catch (e) {}
-  setTimeout(() => location.reload(), 4000); // if the swap never reports back
+  if (!$("toast").hidden || (S.connected && !S.demo) || S.connecting) { APP.offerT = setTimeout(offerUpdate, 3000); return; }
+  toast("A newer version is ready.", 12000, "", { label: "Update", run: restart }); // also under Settings > App
 }
 // The browser looks for a new version each time the app opens. An app left open for days asks again when you return.
 function checkForUpdate() {
@@ -3304,30 +3319,64 @@ function drawApp() {
   else if (!appPage() && !inst) line = "This is one saved build. The app that installs and works with no internet is the top link on the build list.";
   else {
     const off = APP.sw === "ready" ? "It opens with no internet." : APP.sw === "failed" ? "No-internet use couldn't be set up; it works online." : "Setting up no-internet use…";
-    line = inst ? `Installed as an app. ${off}` : can ? `Not installed yet. ${off}` : `To install: open Chrome's ⋮ menu and tap Add to Home screen. ${off}`;
+    line = APP.update ? "A newer version is ready. You'll have it the next time you open the app, or now if you tap Update now. That restarts the app and lets go of a connected Crafty." : inst ? `Installed as an app. ${off}` : can ? `Not installed yet. ${off}` : `To install: open Chrome's ⋮ menu and tap Add to Home screen. ${off}`;
   }
   put($("appLine"), "text", line);
   put($("updateBtn"), "hidden", !APP.update);
-  put($("updateBtn"), "text", APP.reloading ? "Updating…" : "Update now");
-  put($("updateBtn"), "disabled", APP.reloading);
+}
+// ---- No pull-to-refresh ----
+// On Android, a pull down with nothing above to scroll to makes Chrome reload the page, and a reload drops the Crafty.
+// styles.css switches that off (overscroll-behavior on html, touch-action on the dial). This is a second lock that needs
+// neither, and it holds wherever the finger comes down: a pull like that is answered here, so Chrome never gets it.
+// Everything else a finger does is left alone: scrolling a page, dragging a slider, pinching, tapping.
+const PULL = { x: 0, y: 0, ours: null, el: null }; // ours: null until the first move shows which way it goes
+const LOUD = { passive: false }; // Chrome only lets a listener say no if it's told so up front
+function roomAbove(el) {
+  for (; el && el !== document; el = el.parentNode) if (el.scrollTop > 0) return true;
+  const page = document.scrollingElement || document.documentElement;
+  return page.scrollTop > 0;
+}
+function pullStart(e) {
+  const t = e.touches && e.touches.length === 1 ? e.touches[0] : null;
+  PULL.ours = t ? null : false; // two fingers are a pinch
+  if (t) { PULL.x = t.clientX; PULL.y = t.clientY; }
+  // A finger's moves go to the element it came down on, and to nothing else if a redraw has thrown that element away in
+  // the meantime (the degree sign, say). So listen there as well, not only on the page.
+  if (PULL.el) PULL.el.removeEventListener("touchmove", pullMove, LOUD);
+  PULL.el = e.target; PULL.el.addEventListener("touchmove", pullMove, LOUD);
+}
+function pullMove(e) {
+  const t = e.touches && e.touches[0]; if (!t) return;
+  if (PULL.ours === null) {
+    const dx = t.clientX - PULL.x, dy = t.clientY - PULL.y;
+    if (!dx && !dy) return;
+    const across = Math.abs(dx) / (e.target.type === "range" ? 1 : 2); // a slider keeps every drag that's more sideways than down
+    PULL.ours = dy > 0 && dy > across && !roomAbove(e.target);
+  }
+  if (PULL.ours && e.cancelable) e.preventDefault();
+}
+function wirePull() {
+  document.addEventListener("touchstart", pullStart, { passive: true });
+  document.addEventListener("touchmove", pullMove, LOUD);
 }
 // ---- Buttons and controls ----
 const on = (id, ev, fn) => $(id).addEventListener(ev, fn);
 
 // Hold − or + to keep stepping: one step straight away, then faster the longer you hold. In a page that scrolls, a
 // finger on a button may just as well be starting a scroll. There it steps when you let go or have held for a moment,
-// and if the browser takes the finger for a scroll nothing changes.
+// and if it slides away first nothing changes.
 function holdRepeat(target, step) {
   const el = typeof target === "string" ? $(target) : target;
-  let t = null, n = 0, unsure = false;
+  let t = null, n = 0, unsure = false, x = 0, y = 0;
   const stop = () => { clearTimeout(t); t = null; unsure = false; };
   const tick = () => { if (el.disabled) return stop(); step(); n++; t = setTimeout(tick, n < 4 ? 260 : n < 12 ? 120 : 60); };
   el.addEventListener("pointerdown", e => {
     if (el.disabled) return;
     e.preventDefault(); stop(); n = 0;
-    if (/touch|pen/.test(e.pointerType) && el.closest(".sheet")) { unsure = true; t = setTimeout(() => { unsure = false; tick(); }, 350); }
+    if (/touch|pen/.test(e.pointerType) && el.closest(".sheet")) { unsure = true; x = e.clientX; y = e.clientY; t = setTimeout(() => { unsure = false; tick(); }, 350); }
     else tick();
   });
+  el.addEventListener("pointermove", e => { if (unsure && Math.hypot(e.clientX - x, e.clientY - y) > 12) stop(); });
   el.addEventListener("pointerup", () => { const press = unsure && !el.disabled; stop(); if (press) step(); });
   for (const ev of ["pointerleave", "pointercancel", "blur"]) el.addEventListener(ev, stop);
   // Keyboard and screen readers press with click and no pointer events
@@ -3413,7 +3462,7 @@ function wire() {
   on("keepBtn", "click", keepGoing);
   on("installBtn", "click", installApp);
   on("installBtn2", "click", installApp);
-  on("updateBtn", "click", applyUpdate);
+  on("updateBtn", "click", restart);
   // Steps
   on("stepsEdit", "click", () => openSheet("stepsSheet"));
   on("stepsBtn2", "click", () => openSheet("stepsSheet"));
@@ -3437,7 +3486,7 @@ function wire() {
   on("alertTest", "click", () => { unlockSound(); readyAlert(true); });
   for (const [id, name] of PREVIEWS) make("button", { class: "chip" }, name, $("previews")).addEventListener("click", () => { unlockSound(); sound(id, undefined, true); if (S.mute || !S.vol) toast("Sounds are off. The speaker button up top turns them on.", 3000); });
   // Browsers only let a page make sound after a tap. Any tap or key counts, so sounds are ready by the time they're needed.
-  for (const ev of ["pointerdown", "keydown"]) document.addEventListener(ev, () => { unlockSound(); lockStart(); }, true);
+  for (const ev of ["pointerdown", "keydown"]) document.addEventListener(ev, () => { APP.touchedAt = now(); unlockSound(); lockStart(); }, true);
   // Temperature
   holdRepeat("minusBtn", () => nudge(-1));
   holdRepeat("plusBtn", () => nudge(1));
@@ -3446,7 +3495,11 @@ function wire() {
   for (const ev of ["pointerup", "pointercancel", "lostpointercapture"]) on("dialGrab", ev, turnEnd);
   $("dial").addEventListener("touchmove", turnHold, { passive: false });
   // A finger that slides from the middle (the big view's button) isn't on the ring: say where the ring is
-  on("glanceBtn", "pointercancel", () => { if (canTurn()) toast("To change the temperature, turn the ring around the numbers.", 3500); });
+  let hubAt = null;
+  const slid = e => { const far = hubAt && Math.hypot(e.clientX - hubAt[0], e.clientY - hubAt[1]) > 24; hubAt = null; if ((far || e.type === "pointercancel") && canTurn()) toast("To change the temperature, turn the ring around the numbers.", 3500); };
+  on("glanceBtn", "pointerdown", e => { hubAt = [e.clientX, e.clientY]; });
+  on("glanceBtn", "pointerup", slid); on("glanceBtn", "pointercancel", slid);
+  wirePull();
   on("targetSlider", "input", e => setTarget(fromU(+e.target.value), 400)); // for keyboards and screen readers; the dial is for thumbs
   on("targetSlider", "change", e => setTarget(fromU(+e.target.value), 150));
   // The Crafty's settings

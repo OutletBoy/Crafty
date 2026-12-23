@@ -1,0 +1,391 @@
+<svg width="0" height="0" class="defs" aria-hidden="true" focusable="false">
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M12 8.6a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Z"/><path d="M12 2.8v2.5M12 18.7v2.5M21.2 12h-2.5M5.3 12H2.8M18.5 5.5l-1.8 1.8M7.3 16.7l-1.8 1.8M18.5 18.5l-1.8-1.8M7.3 7.3 5.5 5.5"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24"><path d="M3.5 16.5c2.6 0 2.8-9 5.6-9s2.7 6 5.2 6 2.4-3.5 6.2-3.5"/><path d="M3.5 20.5h17"/></symbol>
+  <symbol id="i-sound" viewBox="0 0 24 24"><path d="M4 9.7v4.6h3.3L12 18.3V5.7L7.3 9.7Z"/><path d="M15.5 9.2a4.2 4.2 0 0 1 0 5.6M18.2 6.7a8 8 0 0 1 0 10.6"/></symbol>
+  <symbol id="i-mute" viewBox="0 0 24 24"><path d="M4 9.7v4.6h3.3L12 18.3V5.7L7.3 9.7Z"/><path d="m16 9.7 4.6 4.6M20.6 9.7 16 14.3"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m14.5 5.5-6.5 6.5 6.5 6.5"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6.5 6.5 11 11M17.5 6.5l-11 11"/></symbol>
+  <symbol id="i-steps" viewBox="0 0 24 24"><path d="M3.5 19.5h4.8v-4.7h4.8v-4.7h4.8V5.5h3"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="6.5" y="6.5" width="11" height="11" rx="2.2"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9.5 5.5 6.5 6.5-6.5 6.5"/></symbol>
+</svg>
+
+<div id="app" class="app">
+<header class="top">
+  <svg class="mark" viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><path d="M7.5 24.5A12 12 0 1 1 24.5 24.5" class="mark-ring"/><path d="M16 21.5c-3-2.2-1.2-4.6.2-6.2 1.2-1.4 1.3-2.7.4-4.3 3.3 1.3 4.7 4 3.6 6.7-.6 1.6-2.1 2.3-1.7 3.8" class="mark-wisp"/></svg>
+  <div id="brand" class="brand"><span id="brandText">Crafty Remote</span></div>
+  <button id="demoExit" class="demo-tag" hidden><span>Leave demo</span></button>
+  <button id="batt" class="batt" hidden aria-label="Battery details">
+    <span class="batt-icon" aria-hidden="true"><span id="battFill" class="batt-fill"></span></span>
+    <span id="battText">--</span>
+  </button>
+  <button id="muteBtn" class="icon-btn" aria-label="Turn sounds off" aria-pressed="false"><svg class="ico"><use id="muteIcon" href="#i-sound"></use></svg></button>
+  <button id="logBtn" class="icon-btn" aria-label="Session log"><svg class="ico"><use href="#i-log"></use></svg></button>
+  <button id="settingsBtn" class="icon-btn" aria-label="Settings"><svg class="ico"><use href="#i-gear"></use></svg></button>
+</header>
+
+<main id="mainArea" class="main">
+  <div class="gap"></div>
+  <section id="stage" class="stage" aria-label="Temperature">
+    <span id="verTag" class="ver">r25</span>
+    <svg id="dial" class="dial" viewBox="0 0 360 300" aria-hidden="true">
+      <defs>
+        <linearGradient id="gMetal" gradientUnits="userSpaceOnUse" x1="90" y1="10" x2="250" y2="330"><stop offset="0" class="metal-hi"/><stop offset="0.5" class="metal-mid"/><stop offset="1" class="metal-lo"/></linearGradient>
+        <radialGradient id="gWell" cx="0.5" cy="0.42" r="0.62"><stop offset="0" class="well-in"/><stop offset="1" class="well-out"/></radialGradient>
+      </defs>
+      <circle class="well" cx="180" cy="178" r="112" fill="url(#gWell)"/>
+      <path class="bezel" d="M60.5 297.5A169 169 0 1 1 299.5 297.5" stroke="url(#gMetal)"/>
+      <path class="bezel-edge" d="M55.9 302.1A175.5 175.5 0 1 1 304.1 302.1"/>
+      <g id="dialTicks"></g>
+      <g id="dialLabels"></g>
+      <g id="dialKnob" class="knob off"><rect x="333" y="169" width="31" height="18" rx="9" class="knob-body"/><path d="M341.5 174v8M346.5 174v8M351.5 174v8" class="knob-grip"/></g>
+      <path id="dialGrab" class="grab" d="M73.9 284.1A150 150 0 1 1 286.1 284.1"/>
+    </svg>
+    <canvas id="vapor" class="vapor" width="132" height="132" aria-hidden="true"></canvas>
+    <svg id="hubPrint" class="hub-print" viewBox="0 0 200 200" aria-hidden="true" hidden></svg>
+    <button id="glanceBtn" class="hub" aria-label="Open the big view">
+      <span id="hubLabel" class="hub-label">Chamber</span>
+      <span id="nowTemp" class="now">--</span>
+      <span id="stateText" class="state" aria-live="polite">Not connected</span>
+      <span id="hubSub" class="hub-sub"></span>
+    </button>
+    <input id="targetSlider" class="sr" type="range" min="104" max="410" step="1" value="365" aria-label="Target temperature">
+  </section>
+
+  <section id="connectCard" class="connect">
+    <h1 id="connText" class="conn-text">Not connected</h1>
+    <p id="connHelp" class="help">Turn your Crafty on, keep it close, then tap Connect.</p>
+    <button id="connectBtn" class="btn primary big">Connect</button>
+    <div class="connect-more">
+      <button id="demoBtn" class="btn ghost">Try it without a Crafty</button>
+      <button id="installBtn" class="btn ghost" hidden>Install as an app</button>
+    </div>
+  </section>
+
+  <div id="control" class="control">
+    <div id="setRow" class="set-row">
+      <button id="minusBtn" class="step" aria-label="Lower the target">&minus;</button>
+      <div class="target">
+        <div id="zoneText" class="zone">Target</div>
+        <div id="targetTemp" class="target-num">--</div>
+      </div>
+      <button id="plusBtn" class="step" aria-label="Raise the target">+</button>
+    </div>
+
+    <div id="stepsRow" class="steps-row">
+      <div id="steps" class="steps" role="group" aria-label="Your steps. Tap one to go there"></div>
+      <button id="stepsEdit" class="icon-btn edge" aria-label="Change your steps"><svg class="ico"><use href="#i-steps"></use></svg></button>
+    </div>
+  </div>
+
+  <div class="gap below"><svg id="ribbon" class="ribbon" viewBox="0 0 340 64" preserveAspectRatio="none" aria-hidden="true" hidden></svg></div>
+  <section id="bowlCard" class="strip" aria-label="THC left in the bowl, an estimate">
+    <button id="bowlOpen" class="strip-main" aria-label="Open the bowl">
+      <svg class="cup" viewBox="0 0 36 44" aria-hidden="true"><clipPath id="cupClip"><path d="M4 4h28v24a14 13 0 0 1-28 0Z"/></clipPath><g clip-path="url(#cupClip)"><rect x="0" y="0" width="36" height="44" class="cup-back"/><rect id="cupFill" x="0" y="4" width="36" height="37" class="cup-fill"/><path id="cupTick" d="M0 37h36" class="cup-tick"/></g><path d="M4 4h28v24a14 13 0 0 1-28 0Z" class="cup-edge"/></svg>
+      <span class="strip-text">
+        <span class="strip-title"><span id="bowlPct">100%</span><span class="thc"> THC</span> left <span class="est">estimate</span></span>
+        <span id="bowlLine" class="strip-sub">Fresh bowl</span>
+      </span>
+    </button>
+    <span id="bowlBtns" class="strip-btns">
+      <button id="bowlMoreBtn" class="btn small ghost" aria-label="Not yet, there is still vapor" hidden>Not yet</button>
+      <button id="bowlDoneBtn" class="btn small" aria-label="Bowl's done" hidden>Bowl's done</button>
+      <button id="bowlNewBtn" class="btn small" hidden>New bowl</button>
+      <button id="bowlUndoBtn" class="btn small ghost" hidden>Undo</button>
+    </span>
+  </section>
+
+  <p id="soundNote" class="help center note" hidden>Tap anywhere once so sounds can play.</p>
+  <p id="heaterNote" class="help center note" hidden></p>
+  <div id="dock" class="dock">
+    <button id="heaterBtn" class="btn big heater"><svg class="ico stop-ico"><use href="#i-stop"></use></svg><span id="heaterText">Start heating</span></button>
+    <button id="keepBtn" class="keep" hidden>
+      <span id="timeBar" class="keep-fill" aria-hidden="true"></span>
+      <span id="keepText" class="keep-text">Keep going</span>
+      <span id="timeLeft" class="left"><span id="timeNum" class="left-num">-:--</span><span class="left-sub">to shut-off</span></span>
+    </button>
+  </div>
+</main>
+</div>
+
+<section id="glance" class="glance" hidden role="dialog" aria-modal="true" aria-label="Big view">
+  <div id="glanceFill" class="glance-fill" aria-hidden="true"></div>
+  <div class="glance-top">
+    <span id="glanceState" class="glance-state">Ready</span>
+    <button id="glanceClose" class="icon-btn" aria-label="Close the big view"><svg class="ico"><use href="#i-close"></use></svg></button>
+  </div>
+  <div class="glance-num"><span id="glanceNum" class="glance-digits">--</span></div>
+  <div id="glanceLine" class="glance-line"></div>
+  <div class="glance-dock">
+    <button id="glanceStep" class="glance-btn" hidden>Step up</button>
+    <button id="glanceKeep" class="glance-btn" hidden>Keep going</button>
+  </div>
+</section>
+
+<div id="scrim" class="scrim" hidden></div>
+
+<section id="stepsSheet" class="sheet half" hidden role="dialog" aria-modal="true" aria-labelledby="stepsTitle">
+  <header class="sheet-top">
+    <h2 id="stepsTitle">Your steps</h2>
+    <button id="stepsClose" class="icon-btn" aria-label="Close steps"><svg class="ico"><use href="#i-close"></use></svg></button>
+  </header>
+  <div class="sheet-body">
+    <p class="help">The temperatures under the dial, coolest first. Tap one to go there. It never moves by itself.</p>
+    <div id="planList" class="plans" role="group" aria-label="Step sets"></div>
+    <label class="field"><span>Name</span><input id="planName" class="text" type="text" maxlength="24" autocomplete="off" aria-label="Name of these steps"></label>
+    <div id="planRungs" class="rungs"></div>
+    <button id="rungAdd" class="btn wide">Add a step</button>
+    <div class="pair">
+      <button id="planNew" class="btn ghost">New set</button>
+      <button id="planDelete" class="btn ghost">Delete this set</button>
+    </div>
+  </div>
+</section>
+
+<section id="bowlSheet" class="sheet half" hidden role="dialog" aria-modal="true" aria-labelledby="bowlTitle">
+  <header class="sheet-top">
+    <h2 id="bowlTitle">Bowl</h2>
+    <button id="bowlClose" class="icon-btn" aria-label="Close bowl"><svg class="ico"><use href="#i-close"></use></svg></button>
+  </header>
+  <div class="sheet-body">
+    <div class="bowl-big">
+      <div id="bowlPctBig" class="bowl-pct">100%</div>
+      <div class="bowl-side"><div id="bowlLineBig" class="bowl-line">Fresh bowl</div><div id="bowlMg" class="bowl-mg" hidden>--</div></div>
+    </div>
+    <div id="bowlBar" class="bowl-bar" role="meter" aria-label="THC left, percent" aria-valuemin="0" aria-valuemax="100" aria-valuenow="100">
+      <div id="bowlFill" class="bowl-fill"></div>
+      <div id="bowlTick" class="bowl-tick" title="Done at this temperature"></div>
+    </div>
+    <p id="bowlNote" class="help">First guess. Tap Done when a bowl is spent and it learns your pace.</p>
+    <div class="pair">
+      <button id="bowlDone2" class="btn">Bowl's done</button>
+      <button id="bowlMore2" class="btn ghost" hidden>Not yet</button>
+      <button id="bowlNew2" class="btn ghost">New bowl</button>
+    </div>
+
+    <h3>This bowl</h3>
+    <label class="row">
+      <span class="row-text"><span class="row-title">THC %</span><span class="row-sub">From the label. Sets the milligrams shown, not the timing</span></span>
+      <input id="bowlThc" class="num" type="text" inputmode="decimal" autocomplete="off" maxlength="6" placeholder="like 22" aria-label="THC percent">
+    </label>
+    <div class="row col">
+      <div class="row-title">How full</div>
+      <div class="seg wide" role="group" aria-label="How full the bowl is">
+        <button id="bowlF25" class="seg-btn">¼</button>
+        <button id="bowlF50" class="seg-btn">½</button>
+        <button id="bowlF75" class="seg-btn">¾</button>
+        <button id="bowlF100" class="seg-btn">Full</button>
+      </div>
+      <div class="row-sub">Sets the milligrams. Your pace is also learned for each fill.</div>
+    </div>
+    <div class="row">
+      <div class="row-text"><div class="row-title">A full bowl holds</div><div class="row-sub">About 0.25 g in a Crafty at a medium grind. Weigh one once to make it exact</div></div>
+      <div class="stepper">
+        <button id="bowlGMinus" class="step sm" aria-label="Smaller bowl">&minus;</button>
+        <span id="bowlGVal" class="step-val">0.25 g</span>
+        <button id="bowlGPlus" class="step sm" aria-label="Bigger bowl">+</button>
+      </div>
+    </div>
+    <p id="bowlStartMg" class="help">Add the THC % to see milligrams. Without it the gauge shows percent only.</p>
+
+    <h3>What it has learned</h3>
+    <p id="bowlLearned" class="help">Nothing yet.</p>
+    <p id="bowlStoreNote" class="help err" hidden>This browser isn't letting the app save, so what it learns lasts only until the app is closed.</p>
+    <button id="bowlReset" class="btn wide">Reset what it learned</button>
+
+    <h3>What's measured and what's a guess</h3>
+    <p class="help">Measured: the chamber temperature and how long the heater has been on. That's all the Crafty reports.</p>
+    <p class="help">Estimated: everything else. THC leaves a bowl faster the hotter it is, and each minute takes a share of what's left. The Crafty can't tell the app when you draw, so the gauge assumes your usual pace and learns that pace from your Bowl's done taps. The line on the bar is where a bowl is called done at the temperature you're on: about a tenth left at 370 °F, a little less left when hotter.</p>
+    <p class="help">THC % and fill only turn the share that's left into milligrams. A stronger bowl isn't done any sooner.</p>
+    <p class="help">It never changes the temperature by itself. What it learns stays on this phone.</p>
+  </div>
+</section>
+
+<section id="logSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="logTitle">
+  <header class="sheet-top">
+    <button id="logClose" class="icon-btn" aria-label="Close the log"><svg class="ico"><use href="#i-back"></use></svg></button>
+    <h2 id="logTitle">Session log</h2>
+  </header>
+  <div class="sheet-body">
+    <div id="logEmpty" class="empty">
+      <svg id="emptyPrint" class="print-big" viewBox="0 0 200 200" aria-hidden="true"></svg>
+      <p class="empty-title">Your sessions land here</p>
+      <p class="help center">Each one is saved on this phone with its own heat print: once around is the whole session, and the color is how hot it ran.</p>
+    </div>
+    <div id="logFull" hidden>
+      <p id="logHeadline" class="log-headline"></p>
+      <svg id="logChart" class="log-chart" role="img" aria-label="Minutes of heat per day, last 14 days"></svg>
+      <div id="logStats" class="stats"></div>
+      <div id="logList" class="log-list"></div>
+      <button id="logMore" class="btn wide" hidden>Show older sessions</button>
+      <button id="logClear" class="btn wide ghost">Clear the log</button>
+    </div>
+  </div>
+</section>
+
+<section id="sessionSheet" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="sessionTitle">
+  <header class="sheet-top">
+    <button id="sessionClose" class="icon-btn" aria-label="Back to the log"><svg class="ico"><use href="#i-back"></use></svg></button>
+    <h2 id="sessionTitle">Session</h2>
+  </header>
+  <div class="sheet-body">
+    <svg id="sessionPrint" class="print-big" viewBox="0 0 200 200" role="img" aria-label="Heat print of this session"></svg>
+    <p id="sessionLine" class="log-headline center"></p>
+    <svg id="sessionChart" class="trace" role="img" aria-label="Temperature during the session"></svg>
+    <div id="sessionFacts" class="info"></div>
+    <button id="sessionRepeat" class="btn wide primary">Save its temperatures as steps</button>
+    <div class="pair">
+      <button id="sessionSave" class="btn">Save the picture</button>
+      <button id="sessionDelete" class="btn ghost">Delete</button>
+    </div>
+  </div>
+</section>
+
+<section id="settings" class="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
+  <header class="sheet-top">
+    <button id="settingsClose" class="icon-btn" aria-label="Close settings"><svg class="ico"><use href="#i-back"></use></svg></button>
+    <h2 id="settingsTitle">Settings</h2>
+  </header>
+  <div class="sheet-body">
+    <h3>Look</h3>
+    <div id="looks" class="looks" role="group" aria-label="Look"></div>
+    <div class="row">
+      <div class="row-text"><div class="row-title">Units</div></div>
+      <div class="seg" role="group" aria-label="Units">
+        <button id="unitF" class="seg-btn">°F</button>
+        <button id="unitC" class="seg-btn">°C</button>
+      </div>
+    </div>
+    <label class="row switch-row">
+      <span class="row-text"><span class="row-title">Moving vapor</span><span class="row-sub">Off keeps the dial still and saves some phone battery</span></span>
+      <input id="motionSwitch" type="checkbox" class="switch">
+    </label>
+    <button id="stepsBtn2" class="btn wide">Change your steps</button>
+
+    <h3>Sound and touch</h3>
+    <div class="row col">
+      <div class="row-line"><div class="row-title">Volume</div><span id="volVal" class="row-val">--</span></div>
+      <input id="volSlider" class="slider" type="range" min="0" max="100" step="5" value="70" aria-label="Sound volume">
+      <div id="soundSub" class="row-sub">On top of your phone's media volume. Silent mode doesn't mute web apps, so use the speaker button up top</div>
+    </div>
+    <div class="row col">
+      <div class="row-title">Instrument</div>
+      <div id="voices" class="seg wide" role="group" aria-label="Instrument"></div>
+    </div>
+    <label class="row switch-row">
+      <span class="row-text"><span class="row-title">Clicks and taps</span><span class="row-sub">Dial clicks, steps, heater on and off</span></span>
+      <input id="touchSwitch" type="checkbox" class="switch">
+    </label>
+    <label class="row switch-row">
+      <span class="row-text"><span class="row-title">Haptics</span><span class="row-sub">Small buzzes that match the sounds</span></span>
+      <input id="hapticSwitch" type="checkbox" class="switch">
+    </label>
+    <div class="row col">
+      <div class="row-title">Hear them</div>
+      <div id="previews" class="chips"></div>
+    </div>
+
+    <h3>Alerts</h3>
+    <label class="row switch-row">
+      <span class="row-text"><span class="row-title">Ready alert</span><span class="row-sub">When it reaches your temperature</span></span>
+      <input id="alertSwitch" type="checkbox" class="switch">
+    </label>
+    <label class="row switch-row">
+      <span class="row-text"><span class="row-title">Shut-off heads-up</span><span class="row-sub">At 1 minute and 20 seconds before the Crafty turns itself off</span></span>
+      <input id="warnSwitch" type="checkbox" class="switch">
+    </label>
+    <label class="row switch-row">
+      <span class="row-text"><span class="row-title">Bowl heads-up</span><span class="row-sub">A soft note when the gauge thinks the bowl is done</span></span>
+      <input id="tellSwitch" type="checkbox" class="switch">
+    </label>
+    <label id="soundRow" class="row switch-row">
+      <span class="row-text"><span class="row-title">Alert sounds</span><span class="row-sub">Off: buzz and flash only</span></span>
+      <input id="soundSwitch" type="checkbox" class="switch">
+    </label>
+    <button id="alertTest" class="btn wide">Test the ready alert</button>
+
+    <h3>With the screen off</h3>
+    <label id="popRow" class="row switch-row">
+      <span class="row-text"><span class="row-title">Pop-up alerts</span><span id="popSub" class="row-sub">Shows alerts over other apps</span></span>
+      <input id="popSwitch" type="checkbox" class="switch">
+    </label>
+    <label class="row switch-row">
+      <span class="row-text"><span class="row-title">Lock-screen controls <span class="tag">experimental</span></span><span id="lockSub" class="row-sub">Temperature, Keep going, step up and stop, where music controls go. Pauses other music while it heats</span></span>
+      <input id="lockSwitch" type="checkbox" class="switch">
+    </label>
+    <p id="lockLast" class="help" hidden></p>
+
+    <h3>Your Crafty</h3>
+    <p id="setOffline" class="help">Connect to see and change your Crafty's settings.</p>
+    <div id="boostRow" class="row">
+      <div class="row-text"><div class="row-title">Boost adds</div><div id="boostSub" class="row-sub">You start Boost and Superboost on the Crafty itself</div></div>
+      <div class="stepper">
+        <button id="boostMinus" class="step sm" aria-label="Less boost">&minus;</button>
+        <span id="boostVal" class="step-val">--</span>
+        <button id="boostPlus" class="step sm" aria-label="More boost">+</button>
+      </div>
+    </div>
+    <div id="autoOffRow" class="row">
+      <div class="row-text"><div class="row-title">Shuts itself off after</div><div id="autoOffSub" class="row-sub">Unused time before the heater goes off, 1 to 5 minutes</div></div>
+      <div class="stepper">
+        <button id="offMinus" class="step sm" aria-label="Shorter shut-off time">&minus;</button>
+        <span id="autoOffVal" class="step-val">--</span>
+        <button id="offPlus" class="step sm" aria-label="Longer shut-off time">+</button>
+      </div>
+    </div>
+    <div id="offAsk" class="ask" hidden>
+      <p id="offAskText"></p>
+      <div class="pair"><button id="offSet" class="btn primary">Set it</button><button id="offCancel" class="btn ghost">Leave it</button></div>
+    </div>
+    <div id="ledRow" class="row col">
+      <div class="row-line"><div class="row-title">Light brightness</div><span id="ledVal" class="row-val">--</span></div>
+      <input id="ledSlider" class="slider" type="range" min="0" max="100" step="10" value="50" aria-label="Light brightness">
+    </div>
+    <label id="vibRow" class="row switch-row">
+      <span class="row-text"><span class="row-title">Vibration</span><span class="row-sub">The Crafty buzzes when it's ready</span></span>
+      <input id="vibSwitch" type="checkbox" class="switch">
+    </label>
+    <label id="chargeRow" class="row switch-row">
+      <span class="row-text"><span class="row-title">Charging light</span><span class="row-sub">Shows the light while it charges</span></span>
+      <input id="chargeSwitch" type="checkbox" class="switch">
+    </label>
+    <button id="findBtn" class="btn wide">Find my Crafty</button>
+
+    <h3>Device</h3>
+    <div class="info">
+      <div class="info-row"><span>Model</span><span id="infoModel">--</span></div>
+      <div class="info-row"><span>Firmware</span><span id="infoFw">--</span></div>
+      <div class="info-row"><span>Bluetooth firmware</span><span id="infoBle">--</span></div>
+      <div class="info-row"><span>Serial</span><span id="infoSerial">--</span></div>
+      <div class="info-row"><span>Heater use</span><span id="infoUse">--</span></div>
+      <div class="info-row"><span>Battery</span><span id="infoBatt">--</span></div>
+    </div>
+    <button id="disconnectBtn" class="btn wide">Disconnect</button>
+    <button id="forgetBtn" class="btn wide ghost">Use a different Crafty</button>
+
+    <h3>App</h3>
+    <p id="appLine" class="help">--</p>
+    <button id="installBtn2" class="btn wide" hidden>Install on your home screen</button>
+    <button id="updateBtn" class="btn wide primary" hidden>Update now</button>
+
+    <h3>Your data</h3>
+    <p class="help">Your log, steps, bowl learning and settings live only on this phone. Clearing Chrome's data erases them, so a copy is worth having.</p>
+    <div class="pair">
+      <button id="backupBtn" class="btn">Save a backup</button>
+      <button id="restoreBtn" class="btn ghost">Restore one</button>
+    </div>
+    <input id="restoreFile" type="file" accept=".json,application/json" hidden aria-label="Backup file">
+    <div id="restoreAsk" class="ask" hidden>
+      <p id="restoreText"></p>
+      <div class="pair"><button id="restoreYes" class="btn primary">Replace what's here</button><button id="restoreNo" class="btn ghost">Keep what's here</button></div>
+    </div>
+
+    <h3>About</h3>
+    <p class="help">Crafty Remote <span id="aboutVer">r25</span>. Not made by Storz &amp; Bickel. Everything stays on this phone; the app sends nothing anywhere. Typeface: National Park, SIL Open Font License.</p>
+  </div>
+</section>
+
+<div id="toast" class="toast" role="status" hidden>
+  <span id="toastText"></span>
+  <button id="toastClose" class="toast-btn">OK</button>
+</div>

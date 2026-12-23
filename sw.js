@@ -1,19 +1,23 @@
 // Crafty Remote: the small helper ("service worker") that lets the app open with no internet.
 // The build fills in BUILD and HASH from the app page this file ships with. Don't edit the copy on the site by hand;
-// edit src-r24/web/sw.js and rebuild.
+// edit src-r25/web/sw.js and rebuild.
 //
 // What it does:
 //   - When it's installed it saves app.html, the app's name card and its icons on the phone.
 //   - After that it answers for those files from the phone, so the app opens instantly and with no internet.
 //   - It answers for nothing else. The older builds and the build list go to the network as if this file didn't exist.
 //   - A tap on one of the app's pop-up alerts brings the app back to the front.
-//   - A newer version is downloaded in the background and waits. It takes over only when the page says so (you tap
-//     Update), never in the middle of a session.
+//   - A newer version is downloaded in the background, checked, and then takes over by itself. Pages that are open don't
+//     notice: the app is one file, so they keep running as they were, a connected Crafty included. The next time the
+//     app opens, or on a refresh, it is the new version. (Up to r24 it waited for a tap on Update, and a refresh alone
+//     kept showing the old version. This also gets phones that are still on those.)
+//   - An older version never replaces a newer one, in case the website hands out an old copy for a while. To go back
+//     to an older page, give it a new, higher build number.
 // It saves app.html only if it is byte for byte the page this file was built with (HASH is that page's SHA-256). The
 // website can hand out a new sw.js a few minutes before the new app.html; without the check, the old page would be
 // saved under the new name and stick. With it, the install is simply tried again the next time the app opens.
 "use strict";
-const BUILD = "r24", HASH = "bdd7d3390e7f4effca9f8458009035d50e81c9e1507cc6e53f6d990ea36d41de";
+const BUILD = "r25", HASH = "b492dc10f62022bcb051bbac9dd4105df76a336344a9a158842cf98a91954193";
 const CACHE = "crafty-" + BUILD + "-" + HASH.slice(0, 12);
 const PAGE = "app.html";
 const SHELL = [PAGE, "manifest.webmanifest", "icon-192.png", "icon-512.png", "icon-maskable-512.png"];
@@ -21,7 +25,9 @@ const BASE = new URL("./", self.location.href);
 const fresh = name => new Request(new URL(name, BASE).href, { cache: "reload" }); // straight from the site, not the browser's own copy
 
 const hex = buf => Array.from(new Uint8Array(buf), b => b.toString(16).padStart(2, "0")).join("");
+const number = s => +(/^(?:crafty-)?r(\d+)/.exec(s) || [])[1] || 0;
 async function save() {
+  for (const k of await caches.keys()) if (k.startsWith("crafty-r") && number(k) > number(BUILD)) throw new Error("a newer version is already here");
   const cache = await caches.open(CACHE);
   try {
     for (const name of SHELL) {
@@ -38,14 +44,12 @@ async function save() {
     throw e;
   }
 }
-self.addEventListener("install", e => e.waitUntil(save()));
+self.addEventListener("install", e => e.waitUntil(save().then(() => self.skipWaiting()))); // only after everything is saved and checked
 
 self.addEventListener("activate", e => e.waitUntil((async () => {
   for (const k of await caches.keys()) if (k.startsWith("crafty-") && k !== CACHE) await caches.delete(k);
   await self.clients.claim();
 })()));
-
-self.addEventListener("message", e => { if (e.data && e.data.type === "skip-waiting") self.skipWaiting(); });
 
 self.addEventListener("fetch", e => {
   const req = e.request;
